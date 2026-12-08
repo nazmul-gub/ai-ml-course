@@ -1,0 +1,13 @@
+.ipynb_checkpoints/
+
+# Ignore system files
+.DS_Store
+Thumbs.db
+
+# Ignore dependency folders
+node_modules/
+venv/
+
+# Ignore environment secrets and logs
+.env
+*.log
