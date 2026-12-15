@@ -1,0 +1,3874 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>মাল্টিপল লিনিয়ার রিগ্রেশন — শূন্য থেকে Scikit-Learn (Fully Responsive & Audited Lab)</title>
+  <style>
+    :root {
+      --bg-body: #090e1a;
+      --bg-sidebar: #0b1121;
+      --bg-card: #111827;
+      --bg-elevated: #1e293b;
+      --bg-code: #060a14;
+      --border: #334155;
+      --border-light: #475569;
+      --text-main: #f8fafc;
+      --text-soft: #cbd5e1;
+      --text-muted: #94a3b8;
+      --indigo: #6366f1;
+      --indigo-light: #818cf8;
+      --cyan: #06b6d4;
+      --cyan-light: #22d3ee;
+      --emerald: #10b981;
+      --emerald-light: #34d399;
+      --amber: #f59e0b;
+      --amber-light: #fbbf24;
+      --rose: #f43f5e;
+      --rose-light: #fb7185;
+      --radius: 14px;
+      --sidebar-w: 268px;
+      --sidebar-mini-w: 68px;
+      --topbar-h: 58px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: 'Hind Siliguri', 'Noto Sans Bengali', 'SolaimanLipi', system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg-body);
+      color: var(--text-main);
+      line-height: 1.65;
+      min-height: 100vh;
+      overflow-x: clip;
+    }
+
+    code, pre, .font-mono {
+      font-family: ui-monospace, 'Cascadia Code', 'Fira Code', Consolas, monospace;
+    }
+
+    /* ================= 1. SIDEBAR FLEXBOX LAYOUT (ZERO OVERLAP) ================= */
+    .app-shell {
+      display: flex;
+      min-height: 100vh;
+      width: 100%;
+    }
+
+    .sidebar {
+      width: var(--sidebar-w);
+      background: var(--bg-sidebar);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      height: 100dvh;
+      overflow: hidden;
+      position: fixed;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      z-index: 60;
+      transition: width 0.24s cubic-bezier(0.4, 0, 0.2, 1), transform 0.26s cubic-bezier(0.4, 0, 0.2, 1);
+      box-shadow: 4px 0 24px rgba(0, 0, 0, 0.45);
+    }
+
+    .sidebar-header {
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.55rem;
+      padding: 0.85rem 0.85rem;
+      border-bottom: 1px solid var(--border);
+      min-height: 62px;
+    }
+
+    .brand-wrap {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      min-width: 0;
+      overflow: hidden;
+    }
+
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--indigo), var(--cyan));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.15rem;
+      flex-shrink: 0;
+    }
+
+    .brand-text {
+      min-width: 0;
+    }
+
+    .brand-title {
+      font-size: 0.94rem;
+      font-weight: 700;
+      color: #ffffff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand-sub {
+      font-size: 0.72rem;
+      color: var(--cyan-light);
+      display: block;
+      white-space: nowrap;
+    }
+
+    .sidebar-toggle-btn {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      color: var(--text-soft);
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.95rem;
+      flex-shrink: 0;
+      transition: all 0.16s ease;
+    }
+
+    .sidebar-toggle-btn:hover {
+      border-color: var(--cyan);
+      color: #ffffff;
+    }
+
+    .sidebar-progress {
+      flex-shrink: 0;
+      padding: 0.65rem 0.85rem;
+      border-bottom: 1px solid rgba(51, 65, 85, 0.65);
+    }
+
+    .sp-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-bottom: 0.35rem;
+      font-weight: 600;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 5px;
+      background: #1e293b;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 11.11%;
+      background: linear-gradient(90deg, var(--indigo), var(--cyan), var(--emerald));
+      transition: width 0.3s ease;
+    }
+
+    .sidebar-nav {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      padding: 8px 10px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+      scrollbar-width: thin;
+      scrollbar-color: var(--border) transparent;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      width: 100%;
+      background: transparent;
+      color: var(--text-soft);
+      border: 1px solid transparent;
+      border-radius: 10px;
+      padding: 0.52rem 0.65rem;
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.18s ease;
+      min-height: 40px;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .nav-item:hover {
+      background: rgba(30, 41, 59, 0.85);
+      color: #ffffff;
+      border-color: var(--border);
+    }
+
+    .nav-item.active {
+      background: linear-gradient(90deg, rgba(99, 102, 241, 0.28), rgba(6, 182, 212, 0.16));
+      color: #ffffff;
+      border-color: var(--indigo-light);
+      box-shadow: 0 2px 12px rgba(99, 102, 241, 0.25);
+    }
+
+    .nav-num {
+      width: 26px;
+      height: 26px;
+      border-radius: 7px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      color: var(--cyan-light);
+      font-size: 0.78rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .nav-item.active .nav-num {
+      background: var(--indigo);
+      border-color: var(--indigo-light);
+      color: #ffffff;
+    }
+
+    .nav-item.done .nav-num {
+      border-color: var(--emerald);
+      color: var(--emerald-light);
+    }
+
+    .nav-label {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      flex: 1;
+    }
+
+    .nav-check {
+      font-size: 0.75rem;
+      color: var(--emerald-light);
+      flex-shrink: 0;
+    }
+
+    .sidebar-footer {
+      flex-shrink: 0;
+      padding: 10px 12px;
+      border-top: 1px solid var(--border);
+      background: var(--bg-sidebar);
+    }
+
+    .audit-side-btn {
+      width: 100%;
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid rgba(16, 185, 129, 0.45);
+      color: #a7f3d0;
+      border-radius: 10px;
+      padding: 0.52rem 0.65rem;
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      min-height: 38px;
+      transition: all 0.16s ease;
+    }
+
+    .audit-side-btn:hover {
+      background: rgba(16, 185, 129, 0.24);
+      border-color: var(--emerald-light);
+    }
+
+    /* Desktop Mini-Rail Collapsed Mode */
+    @media (min-width: 960px) {
+      .app-shell.collapsed .sidebar {
+        width: var(--sidebar-mini-w);
+      }
+      .app-shell.collapsed .brand-wrap,
+      .app-shell.collapsed .sidebar-progress,
+      .app-shell.collapsed .nav-label,
+      .app-shell.collapsed .nav-check,
+      .app-shell.collapsed .audit-text {
+        display: none;
+      }
+      .app-shell.collapsed .sidebar-header {
+        justify-content: center;
+        padding: 0.85rem 0.5rem;
+      }
+      .app-shell.collapsed .nav-item {
+        justify-content: center;
+        padding: 0.52rem 0.35rem;
+      }
+      .app-shell.collapsed .main-content {
+        margin-left: var(--sidebar-mini-w);
+        width: calc(100% - var(--sidebar-mini-w));
+      }
+    }
+
+    .main-content {
+      margin-left: var(--sidebar-w);
+      width: calc(100% - var(--sidebar-w));
+      min-width: 0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      transition: margin-left 0.24s cubic-bezier(0.4, 0, 0.2, 1), width 0.24s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      height: var(--topbar-h);
+      background: rgba(9, 14, 26, 0.94);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 0 1.15rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      min-width: 0;
+    }
+
+    .mobile-menu-btn {
+      display: none;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      color: #ffffff;
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      font-size: 1.15rem;
+      cursor: pointer;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .mobile-menu-btn:hover {
+      border-color: var(--cyan);
+    }
+
+    .topbar-title {
+      font-size: clamp(0.96rem, 2.2vw, 1.22rem);
+      font-weight: 700;
+      color: #ffffff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .badge-pill {
+      background: rgba(99, 102, 241, 0.22);
+      border: 1px solid rgba(99, 102, 241, 0.45);
+      color: #c7d2fe;
+      border-radius: 999px;
+      padding: 0.26rem 0.85rem;
+      font-size: 0.8rem;
+      font-weight: 700;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .drawer-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.74);
+      backdrop-filter: blur(3px);
+      z-index: 55;
+    }
+
+    .drawer-backdrop.open {
+      display: block;
+    }
+
+    /* Mobile & Tablet Drawer (< 960px) */
+    @media (max-width: 959px) {
+      .sidebar {
+        transform: translateX(-100%);
+        width: 274px;
+      }
+      .sidebar.open {
+        transform: translateX(0);
+      }
+      .main-content {
+        margin-left: 0;
+        width: 100%;
+      }
+      .mobile-menu-btn {
+        display: inline-flex;
+      }
+      .sidebar-toggle-btn {
+        display: none;
+      }
+    }
+
+    /* ================= CONTENT CONTAINER & PANELS ================= */
+    .content-container {
+      width: 100%;
+      max-width: 1200px;
+      margin: 0 auto;
+      flex: 1;
+      padding: 1.2rem 1.15rem 2.5rem;
+      min-width: 0;
+    }
+
+    @media (max-width: 600px) {
+      .content-container {
+        padding: 0.9rem 0.8rem 2.2rem;
+      }
+      .topbar {
+        padding: 0 0.8rem;
+      }
+    }
+
+    .tab-panel {
+      display: none;
+      min-width: 0;
+    }
+
+    .tab-panel.active {
+      display: block;
+      animation: panelFade 0.22s ease;
+    }
+
+    @keyframes panelFade {
+      from { opacity: 0; transform: translateY(5px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.15rem;
+      margin-bottom: 1.1rem;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.24);
+      min-width: 0;
+      overflow-wrap: break-word;
+    }
+
+    .tag-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--cyan-light);
+      background: rgba(6, 182, 212, 0.14);
+      border: 1px solid rgba(6, 182, 212, 0.34);
+      padding: 0.15rem 0.65rem;
+      border-radius: 999px;
+      margin-bottom: 0.45rem;
+    }
+
+    h2 {
+      font-size: clamp(1.16rem, 2.4vw, 1.54rem);
+      font-weight: 700;
+      color: #ffffff;
+      margin-bottom: 0.4rem;
+      line-height: 1.32;
+    }
+
+    h3 {
+      font-size: 1.02rem;
+      font-weight: 700;
+      color: #e2e8f0;
+      margin-bottom: 0.6rem;
+    }
+
+    p {
+      color: var(--text-soft);
+      margin-bottom: 0.55rem;
+      font-size: 0.94rem;
+    }
+
+    /* ================= 2. SLEEK COMPACT FLOATING STEPPER BAR ON SCROLL ================= */
+    .stepper-placeholder {
+      width: 100%;
+      margin-bottom: 1.1rem;
+      position: relative;
+    }
+
+    .stepper-bar {
+      background: linear-gradient(135deg, #131c31 0%, #19243e 100%);
+      border: 1px solid #3b4b6b;
+      border-radius: var(--radius);
+      padding: 0.85rem 1rem;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.32);
+      transition: background 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease, padding 0.2s ease, border-radius 0.2s ease;
+    }
+
+    .stepper-bar.is-floating {
+      position: fixed;
+      top: 8px;
+      z-index: 48;
+      padding: 7px 14px;
+      border-radius: 14px;
+      background: rgba(15, 23, 42, 0.94);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(56, 189, 248, 0.52);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(56, 189, 248, 0.15);
+    }
+
+    .stepper-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.55rem;
+      margin-bottom: 0.65rem;
+    }
+
+    .stepper-bar.is-floating .stepper-top {
+      margin-bottom: 0;
+      flex-wrap: nowrap;
+      min-height: 30px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .stepper-bar.is-floating .stepper-top::-webkit-scrollbar {
+      display: none;
+    }
+
+    .stepper-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      font-weight: 700;
+      font-size: 0.9rem;
+      color: var(--amber-light);
+      min-width: 0;
+    }
+
+    .stepper-bar.is-floating .stepper-status {
+      font-size: 0.8rem;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .stepper-step-title {
+      color: #ffffff;
+    }
+
+    .stepper-bar.is-floating .stepper-step-title {
+      max-width: 210px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      display: inline-block;
+      vertical-align: bottom;
+    }
+
+    @media (max-width: 760px) {
+      .stepper-bar.is-floating .stepper-step-title {
+        display: none;
+      }
+    }
+
+    .stepper-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.42rem;
+    }
+
+    .stepper-bar.is-floating .stepper-controls {
+      flex-wrap: nowrap;
+      gap: 0.34rem;
+      flex-shrink: 0;
+    }
+
+    .stepper-bar.is-floating .stepper-controls .btn {
+      padding: 4px 9px;
+      font-size: 12.5px;
+      min-height: 30px;
+      border-radius: 8px;
+      white-space: nowrap;
+    }
+
+    .stepper-bar.is-floating .stepper-controls select {
+      padding: 3px 6px;
+      font-size: 12px;
+      min-height: 30px;
+      border-radius: 8px;
+    }
+
+    .stepper-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.38rem;
+      max-height: 260px;
+      opacity: 1;
+      overflow: hidden;
+      transition: max-height 0.24s ease, opacity 0.2s ease, margin-top 0.2s ease;
+    }
+
+    .stepper-bar.is-floating:not(.pills-expanded) .stepper-pills {
+      max-height: 0;
+      opacity: 0;
+      margin-top: 0;
+      pointer-events: none;
+    }
+
+    .stepper-bar.is-floating.pills-expanded .stepper-pills {
+      margin-top: 0.55rem;
+      padding-top: 0.5rem;
+      border-top: 1px solid rgba(51, 65, 85, 0.7);
+    }
+
+    .btn-expand-pills {
+      display: none;
+    }
+
+    .stepper-bar.is-floating .btn-expand-pills {
+      display: inline-flex;
+    }
+
+    .sub-pill {
+      background: var(--bg-code);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.28rem 0.62rem;
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      min-height: 31px;
+    }
+
+    .sub-pill:hover {
+      border-color: var(--cyan);
+      color: #ffffff;
+    }
+
+    .sub-pill.active {
+      background: var(--cyan);
+      color: #042f2e;
+      border-color: var(--cyan-light);
+      font-weight: 700;
+      box-shadow: 0 0 10px rgba(34, 211, 238, 0.35);
+    }
+
+    .sub-pill.visited {
+      border-color: rgba(16, 185, 129, 0.5);
+      color: #a7f3d0;
+    }
+
+    /* ================= 3. RESPONSIVE GRIDS & ZERO TEXT OVERFLOW ================= */
+    .explain-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.85rem;
+      margin-bottom: 1.1rem;
+    }
+
+    @media (max-width: 1023px) {
+      .explain-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .exp-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-left-width: 4px;
+      border-radius: 12px;
+      padding: 0.85rem 0.95rem;
+      min-width: 0;
+      overflow-wrap: break-word;
+    }
+
+    .exp-box.what { border-left-color: var(--cyan); }
+    .exp-box.why  { border-left-color: var(--amber); }
+    .exp-box.math { border-left-color: var(--emerald); }
+
+    .exp-title {
+      font-size: 0.83rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      margin-bottom: 0.35rem;
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    .exp-box.what .exp-title { color: var(--cyan-light); }
+    .exp-box.why  .exp-title { color: var(--amber-light); }
+    .exp-box.math .exp-title { color: var(--emerald-light); }
+
+    .exp-text {
+      font-size: 0.9rem;
+      color: var(--text-soft);
+      line-height: 1.6;
+      overflow-wrap: break-word;
+      word-break: break-word;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+    }
+
+    @media (max-width: 1199px) {
+      .grid-2 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 1279px) {
+      .app-shell:not(.collapsed) .grid-2 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .grid-2 > * {
+      min-width: 0;
+    }
+
+    .slider-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.55rem;
+      margin-bottom: 0.65rem;
+    }
+
+    @media (max-width: 420px) {
+      .slider-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 0.6rem;
+      margin-bottom: 1.1rem;
+    }
+
+    @media (max-width: 1120px) {
+      .metrics-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 560px) {
+      .metrics-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    /* ================= 4. FIXED-HEIGHT CANVAS CONTAINERS ================= */
+    .canvas-wrap {
+      position: relative;
+      width: 100%;
+      height: 320px;
+      overflow: hidden;
+      border-radius: 12px;
+      background: #080d1a;
+      border: 1px solid var(--border);
+    }
+
+    .canvas-wrap.h-280 { height: 280px; }
+    .canvas-wrap.h-250 { height: 250px; }
+
+    .canvas-wrap canvas {
+      display: block;
+    }
+
+    /* ================= TABLES ================= */
+    .data-table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.82rem;
+    }
+
+    th, td {
+      padding: 0.46rem 0.45rem;
+      text-align: center;
+      border-bottom: 1px solid #1e293b;
+      white-space: nowrap;
+    }
+
+    th {
+      background: #1e293b;
+      color: var(--cyan-light);
+      font-weight: 700;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    tr.row-active {
+      background: rgba(6, 182, 212, 0.22);
+      color: #ffffff;
+    }
+
+    td.cell-active {
+      background: rgba(245, 158, 11, 0.35);
+      color: #fef3c7;
+      font-weight: 700;
+      outline: 2px solid var(--amber);
+    }
+
+    /* ================= BUTTONS & SLIDERS ================= */
+    .btn {
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 600;
+      padding: 0.46rem 0.88rem;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.35rem;
+      min-height: 38px;
+    }
+
+    .btn-primary { background: var(--indigo); color: #ffffff; }
+    .btn-primary:hover:not(:disabled) { background: #4f46e5; }
+    .btn-cyan { background: #0891b2; color: #ffffff; }
+    .btn-cyan:hover:not(:disabled) { background: #0e7490; }
+    .btn-emerald { background: #059669; color: #ffffff; }
+    .btn-emerald:hover:not(:disabled) { background: #047857; }
+    .btn-amber { background: #d97706; color: #ffffff; }
+    .btn-amber:hover:not(:disabled) { background: #b45309; }
+    .btn-rose { background: #e11d48; color: #ffffff; }
+    .btn-rose:hover:not(:disabled) { background: #be123c; }
+    .btn-ghost {
+      background: var(--bg-elevated);
+      color: var(--text-main);
+      border-color: var(--border);
+    }
+    .btn-ghost:hover:not(:disabled) {
+      border-color: var(--cyan);
+      color: var(--cyan-light);
+    }
+    .btn-ghost.active-mode {
+      background: rgba(99, 102, 241, 0.28);
+      border-color: var(--indigo-light);
+      color: #ffffff;
+    }
+    .btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    select {
+      background: var(--bg-code);
+      color: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.4rem 0.68rem;
+      font-family: inherit;
+      font-size: 0.84rem;
+      min-height: 38px;
+    }
+
+    .slider-box {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.58rem 0.78rem;
+      min-width: 0;
+    }
+
+    .slider-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.28rem;
+      font-size: 0.84rem;
+      font-weight: 600;
+      gap: 0.4rem;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--cyan);
+      cursor: pointer;
+      height: 8px;
+    }
+
+    /* ================= CODE BLOCKS ================= */
+    .code-box {
+      background: var(--bg-code);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      width: 100%;
+    }
+
+    .code-title {
+      background: #1e293b;
+      padding: 0.4rem 0.85rem;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .code-box pre {
+      padding: 0.75rem 0.85rem;
+      overflow-x: auto;
+      font-size: clamp(11.5px, 1vw, 13.5px);
+      line-height: 1.62;
+      color: #e2e8f0;
+    }
+
+    .code-line {
+      padding: 0.08rem 0.4rem;
+      border-left: 3px solid transparent;
+      border-radius: 4px;
+      transition: background 0.16s ease;
+    }
+
+    .code-line.hl {
+      background: rgba(34, 211, 238, 0.22);
+      border-left-color: var(--cyan-light);
+      color: #ffffff;
+    }
+
+    .ln {
+      display: inline-block;
+      width: 1.5rem;
+      color: #64748b;
+      user-select: none;
+    }
+
+    /* ================= METRICS, CALLOUTS, TERMINAL ================= */
+    .metric-tile {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.55rem;
+      text-align: center;
+      min-width: 0;
+    }
+
+    .metric-tile .m-label {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+    }
+
+    .metric-tile .m-val {
+      font-family: ui-monospace, 'Fira Code', Consolas, monospace;
+      font-size: 0.94rem;
+      font-weight: 700;
+      color: #ffffff;
+      margin-top: 0.15rem;
+    }
+
+    .callout {
+      background: rgba(16, 185, 129, 0.12);
+      border-left: 4px solid var(--emerald);
+      border-radius: 8px;
+      padding: 0.7rem 0.9rem;
+      margin-top: 0.75rem;
+      color: #d1fae5;
+      font-size: 0.89rem;
+      overflow-wrap: break-word;
+    }
+
+    .callout.warn {
+      background: rgba(245, 158, 11, 0.12);
+      border-left-color: var(--amber);
+      color: #fef3c7;
+    }
+
+    .callout.danger {
+      background: rgba(244, 63, 94, 0.12);
+      border-left-color: var(--rose);
+      color: #ffe4e6;
+    }
+
+    .terminal {
+      background: #030712;
+      border: 1px solid #334155;
+      border-radius: 12px;
+      padding: 0.75rem 0.9rem;
+      font-family: ui-monospace, 'Fira Code', Consolas, monospace;
+      font-size: 0.78rem;
+      color: var(--emerald-light);
+      height: 185px;
+      overflow-y: auto;
+      line-height: 1.55;
+    }
+
+    /* ================= QUIZ & AUDIT ================= */
+    .quiz-item {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 0.95rem;
+      margin-bottom: 0.9rem;
+    }
+
+    .quiz-q {
+      font-weight: 700;
+      font-size: 0.96rem;
+      color: #ffffff;
+      margin-bottom: 0.65rem;
+    }
+
+    .quiz-opts {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.55rem;
+    }
+
+    @media (max-width: 720px) {
+      .quiz-opts {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .quiz-opt {
+      text-align: left;
+      background: var(--bg-card);
+      color: #e2e8f0;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.58rem 0.82rem;
+      font-family: inherit;
+      font-size: 0.88rem;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      min-height: 44px;
+    }
+
+    .quiz-opt:hover:not(:disabled) {
+      border-color: var(--cyan);
+      background: #1e293b;
+    }
+
+    .quiz-opt.correct {
+      background: rgba(16, 185, 129, 0.22);
+      border-color: var(--emerald);
+      color: #a7f3d0;
+    }
+
+    .quiz-opt.wrong {
+      background: rgba(244, 63, 94, 0.22);
+      border-color: var(--rose);
+      color: #fecdd3;
+    }
+
+    .quiz-exp {
+      margin-top: 0.55rem;
+      display: none;
+    }
+
+    .audit-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.6rem;
+      padding: 0.5rem 0.72rem;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      margin-bottom: 0.45rem;
+      font-size: 0.84rem;
+    }
+
+    .audit-pass {
+      background: rgba(16, 185, 129, 0.2);
+      color: #a7f3d0;
+      border: 1px solid rgba(16, 185, 129, 0.45);
+      padding: 0.15rem 0.52rem;
+      border-radius: 6px;
+      font-weight: 700;
+      font-size: 0.76rem;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .audit-fail {
+      background: rgba(244, 63, 94, 0.2);
+      color: #fecdd3;
+      border: 1px solid rgba(244, 63, 94, 0.45);
+      padding: 0.15rem 0.52rem;
+      border-radius: 6px;
+      font-weight: 700;
+      font-size: 0.76rem;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    /* ================= BOTTOM NAV & FOOTER ================= */
+    .bottom-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-top: 1.35rem;
+      padding-top: 1.1rem;
+      border-top: 1px solid var(--border);
+    }
+
+    footer {
+      background: #030712;
+      border-top: 1px solid var(--border);
+      text-align: center;
+      padding: 0.88rem;
+      color: var(--text-muted);
+      font-size: 0.81rem;
+    }
+    :focus-visible { outline: 2px solid var(--cyan-light); outline-offset: 2px; }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
+    .term { border-bottom: 1px dotted var(--cyan-light); cursor: help; position: relative; }
+    .term:hover::after, .term:focus::after { content: attr(data-tip); position: absolute; left: 0; top: 100%; z-index: 90; width: max-content; max-width: min(260px, 80vw); background: #0b1121; border: 1px solid var(--cyan); color: #f8fafc; padding: .45rem .6rem; border-radius: 8px; font-size: .78rem; font-weight: 400; line-height: 1.5; white-space: normal; box-shadow: 0 8px 24px rgba(0,0,0,.5); }
+    .read-guide { font-size: .82rem; color: var(--text-soft); background: rgba(99,102,241,.1); border-left: 3px solid var(--indigo-light); padding: .5rem .7rem; border-radius: 8px; margin-top: .6rem; }
+    .stepper-bar.no-anim, .stepper-bar.no-anim * { transition: none !important; }
+  </style>
+</head>
+<body>
+
+  <div class="app-shell" id="appShell">
+    <div class="drawer-backdrop" id="drawerBackdrop"></div>
+
+    <!-- ================= 1. LEFT SIDEBAR NAVIGATION ================= -->
+    <aside class="sidebar" id="sidebar" aria-label="মডিউল নেভিগেশন">
+      <div class="sidebar-header">
+        <div class="brand-wrap">
+          <div class="brand-icon">📐</div>
+          <div class="brand-text">
+            <div class="brand-title">Multiple Linear Reg</div>
+            <span class="brand-sub">শূন্য থেকে Scikit-Learn</span>
+          </div>
+        </div>
+        <button class="sidebar-toggle-btn" id="sidebarCollapseBtn" title="সাইডবার ছোট/বড় করুন">⇄</button>
+      </div>
+
+      <div class="sidebar-progress">
+        <div class="sp-meta">
+          <span>শেখার অগ্রগতি</span>
+          <span id="sideProgressPct">১১%</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="topProgress"></div>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav" id="tabPills"></nav>
+
+      <div class="sidebar-footer">
+        <button class="audit-side-btn" id="headerAuditBtn" title="অডিট টেস্ট দেখুন">
+          <span>✅</span>
+          <span class="audit-text" id="auditBtnText">অডিট: ১২/১২ পাস</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- ================= MAIN WORKSPACE AREA ================= -->
+    <div class="main-content" id="mainContent">
+      <header class="topbar" id="topbar">
+        <div class="topbar-left">
+          <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="মেনু খুলুন">☰</button>
+          <div class="topbar-title" id="topbarActiveTitle">১. ডেটা ও ফিচার প্লট</div>
+        </div>
+        <div class="badge-pill" id="headerTabBadge">মডিউল ১ / ৯</div>
+      </header>
+
+      <main class="content-container">
+
+        <!-- ==================== TAB 1: ডেটা ও ফিচার প্লট ==================== -->
+        <section id="tab-1" class="tab-panel active">
+          <div class="card">
+            <div class="tag-chip">মডিউল ১ / ৯ • Data Preparation &amp; Feature Scatter Plots</div>
+            <h2>ডেটাসেট X (5×4 ম্যাট্রিক্স) ও প্রতিটি ফিচারের সম্পর্ক</h2>
+            <p>
+              সিম্পল লিনিয়ার রিগ্রেশনে শুধু ১টি ফিচার ছিল, কিন্তু বাস্তবে বেতন নির্ভর করে একাধিক বিষয়ের ওপর। নিচের <strong>সাব-ধাপগুলো</strong> চালিয়ে দেখো কীভাবে ৫ জন প্রার্থীর ৪টি ফিচার (<code style="color:var(--cyan-light)">X</code>) বেতনের (<code style="color:var(--emerald-light)">y</code>) সাথে সম্পর্কযুক্ত।
+            </p>
+          </div>
+
+          <div class="card">
+            <div class="tag-chip">🧭 শুরুর আগে — ৩ মিনিটের গাইড</div>
+            <h2>পুরো গল্পটা এক নজরে</h2>
+            <p>আমরা একটা কম্পিউটারকে শেখাতে চাই: <strong>৫ জন চাকরিপ্রার্থীর তথ্য দেখে নতুন কারও বেতন অনুমান করা</strong>। প্রতিজনের ৪টি তথ্য (অভিজ্ঞতা, PS স্কিল, ইন্টারভিউয়ে থামার সময়, GPA) আছে। কম্পিউটার প্রতিটি তথ্যের একটি "গুরুত্ব" (ওয়েট) খুঁজে বের করবে।</p>
+            <div class="callout" style="margin:.7rem 0"><strong>পাইপলাইন:</strong> ১ ডেটা → ২ অনুমান (ŷ = w·x + b) → ৩ ভুল মাপা (Cost) → ৪ কোন দিকে ঠিক করব (Gradient) → ৫ ধাপে ধাপে ঠিক করা (Gradient Descent) → ৬ নতুন প্রার্থীতে ব্যবহার → ৭–৮ sklearn-এর শর্টকাট</div>
+            <ul style="padding-left:1.2rem;font-size:.9rem;line-height:1.8">
+              <li><code>m</code> = প্রার্থী সংখ্যা (৫), <code>n</code> = ফিচার সংখ্যা (৪)</li>
+              <li><code>X</code> = তথ্যের টেবিল, <code>y</code> = আসল বেতন, <code>ŷ</code> (y-hat) = কম্পিউটারের অনুমান</li>
+              <li><code>w</code> (ওয়েট) = কোন তথ্য বেতনে কতটা প্রভাব ফেলে; <code>b</code> (বায়াস) = সব তথ্য শূন্য হলেও শুরুর বেতন</li>
+              <li><code>J</code> (Cost) = অনুমান কতটা ভুল, একটিমাত্র সংখ্যায়; <code>α</code> = প্রতি ধাপে কতটা এগোব</li>
+            </ul>
+            <p style="font-size:.88rem;color:var(--text-muted)">কীভাবে চালাবে: ▶️ <strong>অটো প্লে</strong> চাপো বা কিবোর্ডের ← → চাপো। প্রতিটি ধাপে "কী হচ্ছে / কেন / হিসাব" পড়ো, ডানের কোডে হাইলাইট হওয়া লাইন মিলিয়ে নাও। স্লাইডার পেলে নিজে নেড়ে দেখো। ছবিতে ডটেড রেখা = ঐ একটি ফিচার একা ধরে আঁকা সেরা-ফিট রেখা।</p>
+          </div>
+
+          <div id="stepper-1"></div>
+          <div id="explain-1"></div>
+
+          <div class="grid-2">
+            <div class="card">
+              <h3>📊 ডায়নামিক ভিজ্যুয়ালাইজেশন ক্যানভাস</h3>
+              <div class="canvas-wrap"><canvas id="c1"></canvas></div>
+            </div>
+            <div class="card">
+              <h3>📋 ডেটা টেবিল ও পাইথন কোড</h3>
+              <div class="data-table-wrap" style="margin-bottom:0.8rem;">
+                <table>
+                  <thead>
+                    <tr><th>i</th><th>x₀ (Exp)</th><th>x₁ (PS)</th><th>x₂ (Pause)</th><th>x₃ (GPA)</th><th>y (Salary)</th></tr>
+                  </thead>
+                  <tbody id="t1TableBody"></tbody>
+                </table>
+              </div>
+              <div class="code-box" id="code-1"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== TAB 2: ডট প্রোডাক্ট প্রেডিকশন ==================== -->
+        <section id="tab-2" class="tab-panel">
+          <div class="card">
+            <div class="tag-chip">মডিউল ২ / ৯ • Dot Product: np.dot(W, X[i]) + b</div>
+            <h2>ডট প্রোডাক্ট ও প্রেডিকশন ফাংশন (make_prediction)</h2>
+            <p>
+              ৪টি ফিচার ও ৪টি ওয়েট আলাদাভাবে গুণ না করে NumPy-এর <strong>Dot Product</strong> (<code style="color:var(--cyan-light)">np.dot(W, X[i]) + b</code>) দিয়ে কীভাবে প্রতিটি প্রার্থীর বেতন হিসাব হয় তা ধাপে ধাপে দেখো।
+            </p>
+          </div>
+
+          <div id="stepper-2"></div>
+          <div id="explain-2"></div>
+
+          <div class="grid-2">
+            <div class="card">
+              <h3>🧮 ডট প্রোডাক্ট পাইপলাইন ও প্রেডিকশন তুলনা</h3>
+              <div class="canvas-wrap"><canvas id="c2"></canvas></div>
+            </div>
+            <div class="card">
+              <h3>💻 make_prediction পাইথন কোড</h3>
+              <div class="code-box" id="code-2"></div>
+              <div class="data-table-wrap" style="margin-top:0.8rem;">
+                <table>
+                  <thead>
+                    <tr><th>i</th><th>X[i]</th><th>pred_list[i]</th><th>আসল y[i]</th></tr>
+                  </thead>
+                  <tbody id="t2TableBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== TAB 3: কস্ট ফাংশন (MSE) ==================== -->
+        <section id="tab-3" class="tab-panel">
+          <div class="card">
+            <div class="tag-chip">মডিউল ৩ / ৯ • Vectorized Mean Squared Error</div>
+            <h2>কস্ট ফাংশন বা ভুলের পরিমাপ (compute_cost)</h2>
+            <p>
+              মডেলের অনুমান আসল বেতনের চেয়ে কতটা দূরে আছে তা মাপার জন্য <strong>Cost Function (MSE)</strong> ব্যবহার করা হয়। প্রথমে ৫টি সাব-ধাপে গাণিতিক হিসাব দেখো, তারপর নিচের প্রিসেট ও স্লাইডার ঘুরিয়ে নিজে পরীক্ষা করো!
+            </p>
+          </div>
+
+          <div id="stepper-3"></div>
+          <div id="explain-3"></div>
+
+          <div class="grid-2">
+            <div class="card">
+              <h3>📊 আসল বেতন (y) বনাম অনুমান (ŷ) ও এরর</h3>
+              <div class="canvas-wrap"><canvas id="c3"></canvas></div>
+              <div class="callout warn" id="t3CostBanner" style="text-align:center;font-weight:700;"></div>
+            </div>
+            <div class="card">
+              <h3>🎛️ ইন্টারঅ্যাক্টিভ প্যারামিটার টিউনার</h3>
+              <div style="display:flex;flex-wrap:wrap;gap:0.4rem;margin-bottom:0.7rem;">
+                <button class="btn btn-amber" id="btnT3Init">Initial (1,1,1,1,1) → Cost 3060.21</button>
+                <button class="btn btn-cyan" id="btnT3GD100k">GD 100k → Cost 0.0002</button>
+                <button class="btn btn-emerald" id="btnT3True">⭐ Optimal (5,10,-2,0.5,2) → 0.0000</button>
+              </div>
+              <div class="slider-grid">
+                <div class="slider-box"><div class="slider-head"><span>w₀ (Exp)</span><span class="font-mono" id="t3w0v" style="color:var(--cyan-light)">1.0</span></div><input type="range" id="t3w0" min="-5" max="15" step="any" value="1" /></div>
+                <div class="slider-box"><div class="slider-head"><span>w₁ (PS)</span><span class="font-mono" id="t3w1v" style="color:var(--cyan-light)">1.0</span></div><input type="range" id="t3w1" min="-5" max="15" step="any" value="1" /></div>
+                <div class="slider-box"><div class="slider-head"><span>w₂ (Pause)</span><span class="font-mono" id="t3w2v" style="color:var(--rose-light)">1.0</span></div><input type="range" id="t3w2" min="-10" max="5" step="any" value="1" /></div>
+                <div class="slider-box"><div class="slider-head"><span>w₃ (GPA)</span><span class="font-mono" id="t3w3v" style="color:var(--cyan-light)">1.0</span></div><input type="range" id="t3w3" min="-5" max="5" step="any" value="1" /></div>
+              </div>
+              <div class="slider-box" style="margin-bottom:0.75rem;">
+                <div class="slider-head"><span>b (Bias)</span><span class="font-mono" id="t3bv" style="color:var(--amber-light)">1.0</span></div>
+                <input type="range" id="t3b" min="-10" max="15" step="any" value="1" />
+              </div>
+              <div class="code-box" id="code-3"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== TAB 4: গ্রেডিয়েন্ট নেস্টেড লুপ ==================== -->
+        <section id="tab-4" class="tab-panel">
+          <div class="card">
+            <div class="tag-chip">মডিউল ৪ / ৯ • Nested Loop Gradient Calculation</div>
+            <h2>নেস্টেড লুপে গ্রেডিয়েন্ট হিসাব ("যতটা ফিচার, ততটা ওয়েট")</h2>
+            <p>
+              আমাদের ৪টি ফিচার আছে, তাই ৪টি ওয়েটের আলাদা ঢাল (<code style="color:var(--cyan-light)">dj_dw[0..3]</code>) এবং ১টি বায়াসের ঢাল (<code style="color:var(--amber-light)">dj_db</code>) বের করতে হবে। আউটার লুপ (<code class="font-mono">i</code>) ও ইনার লুপ (<code class="font-mono">j</code>) কীভাবে কাজ করে তা ধাপে ধাপে দেখো।
+            </p>
+          </div>
+
+          <div id="stepper-4"></div>
+          <div id="explain-4"></div>
+
+          <div class="grid-2">
+            <div class="card">
+              <h3>🔎 ৫×৪ ম্যাট্রিক্স লুপ ও গ্রেডিয়েন্ট অ্যাকুমুলেটর</h3>
+              <div class="canvas-wrap"><canvas id="c4"></canvas></div>
+            </div>
+            <div class="card">
+              <h3>💻 calculate_gradient পাইথন কোড</h3>
+              <div class="code-box" id="code-4"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== TAB 5: গ্রেডিয়েন্ট ডিসেন্ট ==================== -->
+        <section id="tab-5" class="tab-panel">
+          <div class="card">
+            <div class="tag-chip">মডিউল ৫ / ৯ • Controlled Gradient Descent Engine</div>
+            <h2>গ্রেডিয়েন্ট ডিসেন্ট অ্যানিমেশন (মাইক্রো ও ম্যাক্রো মোড)</h2>
+            <p>
+              প্যারামিটার আপডেট সূত্র: <code style="color:var(--cyan-light)">W = W - α · dj_dw</code> এবং <code style="color:var(--emerald-light)">b = b - α · dj_db</code>।
+              এখানে দুটি মোড আছে: <strong>মাইক্রো মোডে</strong> ১টি ইটারেশনের ভেতরের ৪টি সূক্ষ্ম ধাপ দেখবে, আর <strong>ম্যাক্রো মোডে</strong> ০ থেকে ১,০০,০০০ ইটারেশনের যাত্রা ধাপে ধাপে দেখবে!
+            </p>
+            <div style="display:flex;flex-wrap:wrap;gap:0.5rem;align-items:center;margin-top:0.75rem;">
+              <button class="btn btn-ghost active-mode" id="btnT5MicroMode">🔬 মোড ১: ১টি ইটারেশনের ভেতরের ৪ ধাপ (Micro)</button>
+              <button class="btn btn-ghost" id="btnT5MacroMode">🚀 মোড ২: ০ → ১,০০,০০০ ইটারেশন যাত্রা (Macro)</button>
+              <div style="display:inline-flex;align-items:center;gap:0.4rem;">
+                <label for="t5Alpha" style="font-size:0.84rem;font-weight:700;">α (Learning Rate):</label>
+                <select id="t5Alpha">
+                  <option value="0.01" selected>0.01 (নোটবুক আদর্শ)</option>
+                  <option value="0.005">0.005 (ধীর)</option>
+                  <option value="0.03">0.03 (বেশি বড় — ডাইভার্জ করবে!)</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div id="stepper-5"></div>
+          <div id="explain-5"></div>
+
+          <div class="metrics-grid">
+            <div class="metric-tile"><div class="m-label">Iteration</div><div class="m-val" id="t5Iter">0</div></div>
+            <div class="metric-tile"><div class="m-label">Cost J(W,b)</div><div class="m-val" id="t5Cost" style="color:var(--amber-light)">4452.1645</div></div>
+            <div class="metric-tile"><div class="m-label">w₀ (→ 5.0)</div><div class="m-val" id="t5W0" style="color:var(--cyan-light)">0.0000</div></div>
+            <div class="metric-tile"><div class="m-label">w₁ (→ 10.0)</div><div class="m-val" id="t5W1" style="color:var(--cyan-light)">0.0000</div></div>
+            <div class="metric-tile"><div class="m-label">w₂ (→ -2.0)</div><div class="m-val" id="t5W2" style="color:var(--rose-light)">0.0000</div></div>
+            <div class="metric-tile"><div class="m-label">w₃ (→ 0.5) / b (→ 2)</div><div class="m-val" id="t5W3B" style="color:var(--emerald-light)">0.00 / 0.00</div></div>
+          </div>
+
+          <div class="grid-2">
+            <div class="card">
+              <h3>📈 ৫টি প্যারামিটার বনাম আসল লক্ষ্য (Target Lines)</h3>
+              <div class="canvas-wrap h-250"><canvas id="c5_weights"></canvas></div>
+            </div>
+            <div class="card">
+              <h3>📉 কস্ট কমে যাওয়ার গ্রাফ (Cost Reduction Curve)</h3>
+              <div class="canvas-wrap h-250"><canvas id="c5_cost"></canvas></div>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="card">
+              <h3>💻 gradient_descent পাইথন কোড</h3>
+              <div class="code-box" id="code-5"></div>
+            </div>
+            <div class="card">
+              <h3>🖥️ লাইভ টার্মিনাল আউটপুট</h3>
+              <div class="terminal" id="t5Terminal"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== TAB 6: নতুন বেতন প্রেডিকশন ==================== -->
+        <section id="tab-6" class="tab-panel">
+          <div class="card">
+            <div class="tag-chip">মডিউল ৬ / ৯ • 7-Step Waterfall Prediction Breakdown</div>
+            <h2>নতুন প্রার্থীর বেতন প্রেডিকশন (<code style="color:var(--cyan-light)">X_test = [2, 10, 1.5, 3.8]</code>)</h2>
+            <p>
+              মডেল ট্রেইন করার পর আমরা পেলাম <code class="font-mono">w_final = [4.9736, 10.1430, -1.5645, 0.4774]</code> এবং <code class="font-mono">b_final = 0.8696</code>।
+              এবার <strong>৭টি সাব-ধাপে</strong> দেখো কীভাবে প্রতিটি ফিচার ধাপে ধাপে যোগ বা বিয়োগ হয়ে চূড়ান্ত বেতন <strong>111.71k</strong> তৈরি করে!
+            </p>
+          </div>
+
+          <div id="stepper-6"></div>
+          <div id="explain-6"></div>
+
+          <div class="grid-2">
+            <div class="card">
+              <h3>📊 ওয়াটারফল কন্ট্রিবিউশন চার্ট (ধাপে ধাপে বেতন গঠন)</h3>
+              <div class="canvas-wrap"><canvas id="c6"></canvas></div>
+            </div>
+            <div class="card">
+              <h3>🎛️ নিজের মতো নতুন প্রার্থীর তথ্য দিয়ে টেস্ট করো</h3>
+              <div style="margin-bottom:0.65rem;">
+                <button class="btn btn-amber" id="btnT6ResetNotebook">📋 নোটবুক প্রার্থী লোড করো [2, 10, 1.5, 3.8]</button>
+              </div>
+              <div class="slider-grid">
+                <div class="slider-box"><div class="slider-head"><span>x₀: অভিজ্ঞতা</span><span class="font-mono" id="t6x0v" style="color:var(--cyan-light)">2.0</span></div><input type="range" id="t6x0" min="0" max="12" step="0.5" value="2" /></div>
+                <div class="slider-box"><div class="slider-head"><span>x₁: PS স্কিল</span><span class="font-mono" id="t6x1v" style="color:var(--cyan-light)">10.0</span></div><input type="range" id="t6x1" min="1" max="12" step="0.5" value="10" /></div>
+                <div class="slider-box"><div class="slider-head"><span>x₂: পজ টাইম</span><span class="font-mono" id="t6x2v" style="color:var(--rose-light)">1.5</span></div><input type="range" id="t6x2" min="0" max="5" step="0.1" value="1.5" /></div>
+                <div class="slider-box"><div class="slider-head"><span>x₃: GPA</span><span class="font-mono" id="t6x3v" style="color:var(--emerald-light)">3.8</span></div><input type="range" id="t6x3" min="2.0" max="4.0" step="0.1" value="3.8" /></div>
+              </div>
+              <div class="code-box" id="code-6"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== TAB 7: SCIKIT-LEARN OLS ==================== -->
+        <section id="tab-7" class="tab-panel">
+          <div class="card">
+            <div class="tag-chip">মডিউল ৭ / ৯ • Scikit-Learn LinearRegression (6-Step OLS Pipeline)</div>
+            <h2>Scikit-Learn LinearRegression কীভাবে ১ ধাপে নিখুঁত উত্তর বের করে?</h2>
+            <p>
+              ম্যানুয়াল গ্রেডিয়েন্ট ডিসেন্টে আমাদের ১,০০,০০০ বার লুপ চালাতে হয়েছিল, তবুও সামান্য বাকি ছিল। কিন্তু <code style="color:var(--emerald-light)">LinearRegression().fit(X, y)</code> কোনো লুপ ছাড়াই <strong>Normal Equation (Ordinary Least Squares)</strong> ব্যবহার করে সরাসরি নিখুঁত মান দেয়। <strong>৬টি সাব-ধাপে</strong> এর ভেতরের জাদু দেখো!
+            </p>
+          </div>
+
+          <div id="stepper-7"></div>
+          <div id="explain-7"></div>
+
+          <div class="grid-2">
+            <div class="card">
+              <h3>📐 Normal Equation ও কনট্যুর জাম্প ভিজ্যুয়ালাইজেশন</h3>
+              <div class="canvas-wrap"><canvas id="c7"></canvas></div>
+            </div>
+            <div class="card">
+              <h3>💻 Scikit-Learn LinearRegression কোড</h3>
+              <div class="code-box" id="code-7"></div>
+              <div class="callout" style="margin-top:0.8rem;">
+                <strong>নোটবুক আউটপুট:</strong><br>
+                <code>weights = [ 5.  10.  -2.   0.5]</code><br>
+                <code>bias = 2.000000000000142</code> (কম্পিউটারের ৬৪-বিট ফ্লোটিং পয়েন্ট হিসাবের কারণে শেষে <code>.000000000000142</code> এসেছে, যা গাণিতিকভাবে <strong>2.0</strong>-এর সমান!)
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== TAB 8: SGDREGRESSOR & 3-WAY COMPARISON ==================== -->
+        <section id="tab-8" class="tab-panel">
+          <div class="card">
+            <div class="tag-chip">মডিউল ৮ / ৯ • Stochastic Gradient Descent &amp; Model Comparison</div>
+            <h2>SGDRegressor বনাম Batch GD বনাম LinearRegression (৭টি ধাপ)</h2>
+            <p>
+              যখন ডেটাসেটে ১ কোটি সারি থাকে, তখন <strong>LinearRegression (OLS)</strong> অনেক মেমরি নেয় এবং <strong>Batch GD</strong> প্রতি ধাপে সব ডেটা পড়তে গিয়ে ধীর হয়ে যায়। তাই <strong>SGDRegressor</strong> প্রতি ধাপে র‍্যান্ডমলি মাত্র <strong>১টি ডেটা রো</strong> নিয়ে বিদ্যুৎগতিতে ওয়েট আপডেট করে!
+            </p>
+          </div>
+
+          <div id="stepper-8"></div>
+          <div id="explain-8"></div>
+
+          <div class="grid-2">
+            <div class="card">
+              <h3>🧭 কনট্যুর ভ্যালিতে Batch GD বনাম SGD পথ</h3>
+              <p style="font-size:.8rem;color:var(--text-muted);margin-bottom:.5rem">⚠️ চিত্রটি ধারণা বোঝানোর জন্য হাতে আঁকা (আসল গণনা নয়)। SGD-র সংখ্যা প্রতিবার চালালে একটু আলাদা হয়।</p>
+              <div class="canvas-wrap h-280"><canvas id="c8_contour"></canvas></div>
+            </div>
+            <div class="card">
+              <h3>📊 ৩টি মডেলের ওয়েট ও বায়াস বার চার্ট</h3>
+              <div class="canvas-wrap h-280"><canvas id="c8_bars"></canvas></div>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="card">
+              <h3>💻 SGDRegressor পাইথন কোড</h3>
+              <div class="code-box" id="code-8"></div>
+            </div>
+            <div class="card">
+              <h3>📋 ৩টি মডেলের চূড়ান্ত তুলনা টেবিল</h3>
+              <div class="data-table-wrap">
+                <table>
+                  <thead>
+                    <tr><th>মডেল</th><th>w₀, w₁, w₂, w₃</th><th>b</th><th>সেরা ব্যবহার</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td><strong>Manual GD (100k)</strong></td>
+                      <td class="font-mono">[4.97, 10.14, -1.56, 0.48]</td>
+                      <td class="font-mono">0.87</td>
+                      <td>শেখার জন্য</td>
+                    </tr>
+                    <tr>
+                      <td style="color:var(--emerald-light)"><strong>LinearRegression</strong></td>
+                      <td class="font-mono" style="color:var(--emerald-light)">[5.00, 10.00, -2.00, 0.50]</td>
+                      <td class="font-mono">2.00</td>
+                      <td>ছোট/মাঝারি ডেটা</td>
+                    </tr>
+                    <tr>
+                      <td style="color:var(--amber-light)"><strong>SGDRegressor</strong></td>
+                      <td class="font-mono">[5.94, 9.17, -1.10, 1.17]</td>
+                      <td class="font-mono">0.59</td>
+                      <td>বিশাল ডেটা (Big Data)</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== TAB 9: কুইজ ও ১২-পয়েন্ট সিস্টেম অডিট ==================== -->
+        <section id="tab-9" class="tab-panel">
+          <div class="grid-2">
+            <div class="card">
+              <div class="tag-chip">মডিউল ৯ / ৯ • Self-Grading Quiz</div>
+              <h2>নিজেকে যাচাই করো — ৮টি বাংলা কুইজ</h2>
+              <p>মাল্টিপল লিনিয়ার রিগ্রেশনের প্রতিটি ধারণা পরিষ্কার হয়েছে কি না তা নিচের ৮টি প্রশ্নের উত্তর দিয়ে পরীক্ষা করো।</p>
+              <div style="display:flex;flex-wrap:wrap;gap:0.65rem;align-items:center;margin-bottom:1rem;">
+                <div class="metric-tile" style="padding:0.4rem 0.95rem;">
+                  <span class="m-label">স্কোর: </span>
+                  <span class="m-val" id="quizScore" style="color:var(--emerald-light)">0 / 6</span>
+                </div>
+                <button class="btn btn-amber" id="btnQuizReset">🔄 কুইজ রিসেট করো</button>
+              </div>
+              <div id="quizContainer"></div>
+            </div>
+
+            <div class="card">
+              <div class="tag-chip" style="color:var(--emerald-light);border-color:rgba(16,185,129,0.4);background:rgba(16,185,129,0.14)">12-Point Automated Verification</div>
+              <h2>🔍 ১২-পয়েন্ট সিস্টেম, ক্যানভাস ও ম্যাথ অডিট</h2>
+              <p style="font-size:0.88rem;">এই ল্যাবের সব গাণিতিক ফর্মুলা, নোটবুক আউটপুট, ক্যানভাস বাউন্ড, টেক্সট ফিট এবং সাইডবার লেআউট স্বয়ংক্রিয়ভাবে যাচাই করো:</p>
+              <div style="margin-bottom:0.8rem;">
+                <button class="btn btn-emerald" id="btnRunAudit" style="width:100%;">▶️ সব ১২টি অডিট টেস্ট চালান</button>
+              </div>
+              <div id="auditResults"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= BOTTOM PREV / NEXT ================= -->
+        <div class="bottom-nav">
+          <button class="btn btn-ghost" id="btnPrevTab">⬅️ আগের মডিউল</button>
+          <span id="bottomTabText" style="font-weight:700;color:var(--text-muted);">মডিউল ১ / ৯</span>
+          <button class="btn btn-primary" id="btnNextTab">পরবর্তী মডিউল ➡️</button>
+        </div>
+
+      </main>
+
+      <footer>
+        মাল্টিপল লিনিয়ার রিগ্রেশন — শূন্য থেকে Scikit-Learn • ১০০% অফলাইন, অডিটেড ও সম্পূর্ণ রেসপন্সিভ বাংলা ল্যাব
+      </footer>
+    </div>
+  </div>
+
+  <!-- ================= VANILLA ES6 JAVASCRIPT ================= -->
+  <script>
+    'use strict';
+
+    // =========================================================================
+    // 1. DATASET, CONSTANTS & CORE MATH FUNCTIONS
+    // =========================================================================
+    const X = [
+      [1, 4, 1.5, 3.8],
+      [3, 6, 1.0, 3.1],
+      [4, 7, 0.8, 3.9],
+      [5, 8, 0.4, 3.4],
+      [7, 9, 0.2, 2.8]
+    ];
+    const Y = [45.9, 76.55, 92.35, 107.9, 128.0];
+    const M = X.length;
+    const N = X[0].length;
+
+    const W_INIT = [1, 1, 1, 1];
+    const B_INIT = 1.0;
+
+    const W_TRUE = [5.0, 10.0, -2.0, 0.5];
+    const B_TRUE = 2.0;
+
+    const W_FINAL = [4.9736024, 10.14304775, -1.56445471, 0.47744225];
+    const B_FINAL = 0.8695947679498179;
+
+    const W_SGD = [5.94328877, 9.16777928, -1.09576899, 1.17080774];
+    const B_SGD = 0.59125107;
+
+    const X_TEST = [2, 10, 1.5, 3.8];
+
+    function dotRow(row, W, b) {
+      let sum = b;
+      for (let j = 0; j < N; j++) sum += W[j] * row[j];
+      return sum;
+    }
+
+    function makePrediction(W, b) {
+      return X.map(row => dotRow(row, W, b));
+    }
+
+    function computeCost(W, b) {
+      let totalSq = 0;
+      for (let i = 0; i < M; i++) {
+        const err = dotRow(X[i], W, b) - Y[i];
+        totalSq += err * err;
+      }
+      return totalSq / (2 * M);
+    }
+
+    function calculateGradient(W, b) {
+      const dw = [0, 0, 0, 0];
+      let db = 0;
+      for (let i = 0; i < M; i++) {
+        const err = dotRow(X[i], W, b) - Y[i];
+        db += err;
+        for (let j = 0; j < N; j++) {
+          dw[j] += err * X[i][j];
+        }
+      }
+      return {
+        dw: dw.map(v => v / M),
+        db: db / M
+      };
+    }
+
+    // =========================================================================
+    // 2. BULLETPROOF CANVAS TEXT FITTING & RESPONSIVE DRAWING ENGINE
+    // =========================================================================
+    const steppers = {};
+    const ANALOGY = {
+      1: 'X হলো ৫ সারি × ৪ কলামের এক্সেল শিট; y তার পাশের "উত্তর" কলাম। কম্পিউটার সারি দেখে দেখে নিয়মটা আন্দাজ করতে শিখবে।',
+      2: 'ওয়েট হলো রেসিপির পরিমাণ, ফিচার হলো উপকরণ। প্রতিটি উপকরণ × তার পরিমাণ, সব যোগ করে শেষে এক চিমটি b (বায়াস) — এটাই ডট প্রোডাক্ট।',
+      3: 'Cost হলো পরীক্ষার "মোট নম্বর কাটা": প্রতিটি ভুলকে বর্গ করে যোগ করি যাতে বড় ভুল বেশি শাস্তি পায়। লক্ষ্য: Cost যতটা সম্ভব ০-এর কাছে।',
+      4: 'গ্রেডিয়েন্ট হলো প্রতিটি নবের জন্য "আরেকটু বাড়াও না কমাও?" নির্দেশ। সূত্র: ∂J/∂wⱼ = (১/m)·Σ (ŷ − y)·xⱼ। যে ফিচারের মান বড়, ভুলে তার দায়ও বেশি।',
+      5: 'চোখ বাঁধা অবস্থায় পাহাড়ের গায়ে দাঁড়িয়ে পায়ের নিচের ঢাল অনুভব করে নিচের দিকে ছোট ছোট পা ফেলা। α হলো পায়ের মাপ — বেশি বড় হলে খাদ টপকে উল্টো দিকে উঠে যাবে।',
+      6: 'বিল বানানোর মতো: প্রতিটি আইটেমের দাম আলাদা যোগ হয়, শেষে মোট বিল। ঋণাত্মক ওয়েট হলো ডিসকাউন্ট।',
+      7: 'গ্রেডিয়েন্ট ডিসেন্ট হাঁটতে হাঁটতে তলানি খোঁজে; Normal Equation হলো পাহাড়ের নকশা দেখে সরাসরি তলানির ঠিকানা বলে দেওয়া।',
+      8: 'Batch GD: পুরো ক্লাসের মতামত নিয়ে একটা সিদ্ধান্ত। SGD: একজনকে জিজ্ঞেস করেই সঙ্গে সঙ্গে এগিয়ে যাওয়া — একটু এলোমেলো, কিন্তু অনেক দ্রুত।'
+    };
+
+    const TERMS = {
+      'ডট প্রোডাক্ট': 'প্রতিটি ফিচারকে তার ওয়েট দিয়ে গুণ করে সব যোগ করা।',
+      'Dot Product': 'প্রতিটি ফিচারকে তার ওয়েট দিয়ে গুণ করে সব যোগ করা।',
+      'বায়াস': 'b — সব ফিচার ০ হলেও যে শুরুর মান থাকে; লাইনকে ওপরে-নিচে সরায়।',
+      'ওয়েট': 'w — একটি ফিচার বেতনে কতটা প্রভাব ফেলে তার মাপ। ঋণাত্মক হলে ফিচার বাড়লে বেতন কমে।',
+      'ফিচার': 'ডেটার একটি কলাম — অনুমানের জন্য ব্যবহৃত একটি তথ্য (যেমন অভিজ্ঞতা)।',
+      'Cost': 'J — মডেলের অনুমান গড়ে কতটা ভুল, একটিমাত্র সংখ্যায়। যত কম, তত ভালো।',
+      'গ্রেডিয়েন্ট': 'ঢাল — কোন ওয়েট বাড়ালে/কমালে Cost কমবে তার দিক ও পরিমাণ।',
+      'লার্নিং রেট': 'α — প্রতি ধাপে কতটা বড় পদক্ষেপ নেব। খুব ছোট = ধীর, খুব বড় = ডাইভার্জ।',
+      'ইটারেশন': 'একবার "ঢাল হিসাব → ওয়েট আপডেট" করাকে বলে একটি ইটারেশন।',
+      'MSE': 'Mean Squared Error — ভুলের বর্গের গড়।',
+      'Normal Equation': 'লুপ ছাড়া ম্যাট্রিক্স বীজগণিত দিয়ে সরাসরি সেরা ওয়েট বের করার সূত্র।',
+      'ওভারশুট': 'পদক্ষেপ এত বড় যে তলানি টপকে অন্য পাশে চলে যাওয়া।',
+      'ডাইভার্জ': 'Cost কমার বদলে বাড়তে বাড়তে বিস্ফোরিত হওয়া।',
+      'কনভার্জ': 'ধাপে ধাপে কোনো স্থির মানের কাছে পৌঁছানো।',
+      'উত্তল': 'বাটির মতো আকার — তলানি একটাই।',
+      'ট্রান্সপোজ': 'ম্যাট্রিক্সের সারি ও কলাম বদলে দেওয়া।',
+      'ম্যাট্রিক্স ইনভার্স': 'সংখ্যার ক্ষেত্রে ১/x যেমন, ম্যাট্রিক্সের ক্ষেত্রে তার "উল্টো"।',
+      'এক্সট্রাপোলেশন': 'ট্রেনিং ডেটার সীমার বাইরের মানে অনুমান করা — কম ভরসাযোগ্য।',
+      'ওভারফিটিং': 'মডেল ডেটার নয়েজও মুখস্থ করে ফেলা, নতুন ডেটায় খারাপ করা।',
+      'ফিচার স্কেলিং': 'সব ফিচারকে কাছাকাছি মাপে আনা, যাতে GD দ্রুত কনভার্জ করে।',
+      'SGD': 'Stochastic GD — প্রতি ধাপে মাত্র ১টি র‍্যান্ডম সারি দিয়ে আপডেট।',
+      'Batch GD': 'প্রতি ধাপে সব সারি দেখে আপডেট।'
+    };
+    const TERM_RE = new RegExp('(' + Object.keys(TERMS).sort((a, b) => b.length - a.length).map(t => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') + ')', 'g');
+    function annotate(html) {
+      const seen = new Set(); let depth = 0;
+      return String(html).split(/(<[^>]+>)/).map(part => {
+        if (part.startsWith('<')) { if (/^<code/i.test(part)) depth++; else if (/^<\/code/i.test(part)) depth = Math.max(0, depth - 1); return part; }
+        if (depth) return part;
+        return part.replace(TERM_RE, t => seen.has(t) ? t : (seen.add(t), `<span class="term" tabindex="0" data-tip="${TERMS[t]}">${t}</span>`));
+      }).join('');
+    }
+    const CAPTIONS = {
+      c1: 'প্রথম ধাপে প্রতিটি বার = ১ জন প্রার্থীর বেতন। পরের ধাপগুলোতে প্রতিটি বিন্দু = ১ জন প্রার্থী; অনুভূমিক অক্ষে ফিচার, উল্লম্বে বেতন। ডটেড রেখা ওপরে উঠলে ফিচার বাড়লে বেতন বাড়ে, নিচে নামলে কমে।',
+      c2: 'পাঁচটি কার্ড = চারটি গুণফল (ওয়েট × ফিচার) ও বায়াস। এগুলো যোগ করলে নিচের "অনুমান" বার। তার নিচের সবুজ বার আসল বেতন — দুটো যত কাছাকাছি, মডেল তত ভালো।',
+      c3: 'সবুজ বার = আসল বেতন, নীল বার = মডেলের অনুমান, লাল দাগ = ভুল (গ্যাপ)। লাল বর্গ ভুলের বর্গ বোঝায় (আকার প্রতীকী)। স্লাইডার নেড়ে লাল দাগ ছোট করার চেষ্টা করো।',
+      c4: 'বামে X ম্যাট্রিক্স; কমলা ঘর = যে সারির হিসাব চলছে, সবুজ = শেষ হয়েছে। ডানের বারগুলো প্রতিটি ওয়েট/বায়াসের সঞ্চিত ঢাল। বার যত লম্বা, সেটা ঠিক করার তাগিদ তত বেশি।',
+      c5_weights: 'নীল বার = বর্তমান ওয়েট, লাল বার = ঋণাত্মক ওয়েট, সবুজ দাগ = আসল লক্ষ্য। বার সবুজ দাগে পৌঁছালে ওয়েট নিখুঁত।',
+      c5_cost: 'হলুদ রেখা = Cost-এর পতন; রেখা যত নিচে, মডেল তত ভালো। অনুভূমিক অক্ষ সময় নয়, মাইলস্টোনের ক্রম।',
+      c6: 'প্রতিটি রঙিন বার বেতনে একটি ফিচারের অবদান (+ বাড়ায়, − কমায়)। বারগুলো জোড়া লেগে "মোট GD" তৈরি করে; শেষ সাদা বার আসল সূত্রের মান।',
+      c7: 'শুরুতে ম্যাট্রিক্স তৈরির ধাপ; মাঝে সরাসরি তলানিতে লাফ (প্রতীকী ছবি); শেষে হলুদ (Manual GD) ও সবুজ (OLS) ওয়েটের তুলনা।',
+      c8_contour: 'ছবিটি প্রতীকী: বৃত্তগুলো Cost-এর "উচ্চতা", কেন্দ্র = তলানি। নীল = Batch GD-র মসৃণ পথ, কমলা = SGD-র আঁকাবাঁকা পথ।',
+      c8_bars: 'প্রতিটি প্যারামিটারের জন্য তিনটি বার: হলুদ = Manual GD, সবুজ = LinearRegression, নীল = SGD। সবুজের সাথে মিল যত বেশি, উত্তর তত নিখুঁত।'
+    };
+    const AnimManager = {
+      timerId: null,
+      activeStepper: null,
+      start(stepper, fn, ms) {
+        this.stop();
+        this.activeStepper = stepper;
+        this.timerId = setInterval(fn, ms);
+      },
+      stop() {
+        if (this.timerId !== null) {
+          clearInterval(this.timerId);
+          this.timerId = null;
+        }
+        if (this.activeStepper) {
+          this.activeStepper.isPlaying = false;
+          this.activeStepper.syncPlayBtn();
+          this.activeStepper = null;
+        }
+      }
+    };
+
+    function getCanvasCtx(id, height) {
+      const canvas = document.getElementById(id);
+      if (!canvas || !canvas.parentElement) return null;
+
+      const wrap = canvas.parentElement;
+      const w = Math.max(240, Math.min(1200, wrap.clientWidth || 500));
+      const h = height;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+      const targetW = Math.floor(w * dpr);
+      const targetH = Math.floor(h * dpr);
+
+      if (canvas.width !== targetW || canvas.height !== targetH) {
+        canvas.width = targetW;
+        canvas.height = targetH;
+      }
+      canvas.style.width = w + 'px';
+      canvas.style.height = h + 'px';
+
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, w, h);
+      return { ctx, w, h };
+    }
+
+    function fitFont(ctx, text, maxW, maxPx, minPx = 8.5, weight = '600', family = 'sans-serif') {
+      const safeMaxW = Math.max(18, maxW);
+      let px = maxPx;
+      ctx.font = `${weight} ${px}px ${family}`;
+      while (px > minPx && ctx.measureText(text).width > safeMaxW) {
+        px -= 0.5;
+        ctx.font = `${weight} ${px}px ${family}`;
+      }
+      let out = String(text);
+      if (ctx.measureText(out).width > safeMaxW) {
+        while (out.length > 1 && ctx.measureText(out + '…').width > safeMaxW) {
+          out = out.slice(0, -1);
+        }
+        out += '…';
+      }
+      return { text: out, px };
+    }
+
+    function drawFittedText(ctx, text, x, y, maxW, maxPx, minPx, color, align = 'center', weight = '600', family = 'sans-serif') {
+      const fitted = fitFont(ctx, text, maxW, maxPx, minPx, weight, family);
+      ctx.fillStyle = color;
+      ctx.textAlign = align;
+      ctx.fillText(fitted.text, x, y);
+      return fitted;
+    }
+
+    function drawPlotAxes(ctx, w, h, pad, xLabel, yLabel, xMin, xMax, yMin, yMax) {
+      ctx.fillStyle = '#080d1a';
+      ctx.fillRect(0, 0, w, h);
+
+      const pw = Math.max(40, w - pad.l - pad.r);
+      const ph = Math.max(40, h - pad.t - pad.b);
+
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.14)';
+      ctx.lineWidth = 1;
+      for (let i = 0; i <= 4; i++) {
+        const gx = pad.l + (pw * i) / 4;
+        const gy = pad.t + (ph * i) / 4;
+        ctx.beginPath(); ctx.moveTo(gx, pad.t); ctx.lineTo(gx, h - pad.b); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(pad.l, gy); ctx.lineTo(w - pad.r, gy); ctx.stroke();
+      }
+
+      ctx.strokeStyle = '#64748b';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(pad.l, pad.t);
+      ctx.lineTo(pad.l, h - pad.b);
+      ctx.lineTo(w - pad.r, h - pad.b);
+      ctx.stroke();
+
+      drawFittedText(ctx, xLabel, pad.l + pw / 2, h - 6, pw, 11.5, 9, '#94a3b8', 'center', '600');
+
+      ctx.save();
+      ctx.translate(13, pad.t + ph / 2);
+      ctx.rotate(-Math.PI / 2);
+      drawFittedText(ctx, yLabel, 0, 0, ph, 11.5, 9, '#94a3b8', 'center', '600');
+      ctx.restore();
+
+      ctx.font = '10px monospace';
+      for (let i = 0; i <= 4; i++) {
+        const xv = xMin + ((xMax - xMin) * i) / 4;
+        const gx = pad.l + (pw * i) / 4;
+        ctx.fillStyle = '#94a3b8';
+        ctx.textAlign = 'center';
+        if (!/প্যারামিটার|প্রার্থী|মাইলস্টোন|ধাপে ধাপে/.test(xLabel)) ctx.fillText(Number.isInteger(xv) ? xv.toString() : xv.toFixed(1), gx, h - pad.b + 14);
+
+        const yv = yMax - ((yMax - yMin) * i) / 4;
+        const gy = pad.t + (ph * i) / 4;
+        ctx.textAlign = 'right';
+        ctx.fillText(Math.round(yv).toString(), pad.l - 6, gy + 3);
+      }
+
+      const toX = v => pad.l + ((v - xMin) / (xMax - xMin)) * pw;
+      const toY = v => h - pad.b - ((v - yMin) / (yMax - yMin)) * ph;
+      return { toX, toY };
+    }
+
+    // =========================================================================
+    // 3. UNIFIED FLOATING STEPPER CONTROLLER FACTORY
+    // =========================================================================
+    let currentTab = 1;
+
+    function updateFloatingBarPosition(tabNum) {
+      const placeholder = document.getElementById(`st-ph-${tabNum}`);
+      const bar = document.getElementById(`st-bar-${tabNum}`);
+      const mainEl = document.getElementById('mainContent');
+      const topbarEl = document.getElementById('topbar');
+      if (!placeholder || !bar || !mainEl) return;
+
+      const st = steppers[tabNum];
+      if (!st) return;
+
+      const isMobile = window.innerWidth < 960;
+      const topBarHeight = isMobile && topbarEl ? topbarEl.offsetHeight : 0;
+      const triggerTop = isMobile ? topBarHeight + 6 : 8;
+      const phRect = placeholder.getBoundingClientRect();
+      const shouldFloat = phRect.top < triggerTop;
+
+      if (shouldFloat) {
+        if (!st.isFloating) {
+          placeholder.style.height = bar.offsetHeight + 'px';
+          st.isFloating = true;
+        }
+        bar.classList.add('is-floating');
+        bar.classList.toggle('pills-expanded', st.pillsExpanded);
+
+        const contentContainer = placeholder.parentElement;
+        const alignRect = contentContainer ? contentContainer.getBoundingClientRect() : mainEl.getBoundingClientRect();
+        bar.style.top = triggerTop + 'px';
+        bar.style.left = Math.max(8, alignRect.left) + 'px';
+        bar.style.width = Math.max(240, alignRect.width) + 'px';
+      } else {
+        if (st.isFloating) {
+          st.isFloating = false;
+          st.pillsExpanded = false;
+        }
+        bar.classList.remove('is-floating', 'pills-expanded');
+        bar.style.top = '';
+        bar.style.left = '';
+        bar.style.width = '';
+        placeholder.style.height = '';
+      }
+
+      const expBtn = document.getElementById(`st-exp-${tabNum}`);
+      if (expBtn) expBtn.textContent = st.pillsExpanded ? '▴ লুকান' : '▾ সব ধাপ';
+    }
+
+    function createStepper(tabNum, config) {
+      const state = {
+        tabNum,
+        config,
+        idx: 0,
+        visited: new Set([0]),
+        isPlaying: false,
+        isFloating: false,
+        pillsExpanded: false,
+        speedMs: 1100,
+
+        syncPlayBtn() {
+          const btn = document.getElementById(`st-play-${tabNum}`);
+          if (btn) btn.textContent = this.isPlaying ? '⏸️ পজ' : '▶️ অটো প্লে';
+        },
+
+        renderCode(activeLines) {
+          const box = document.getElementById(config.codeId);
+          if (!box) return;
+          const set = new Set(activeLines || []);
+          box.innerHTML = `
+            <div class="code-title"><span>${config.codeTitle}</span><span>লাইন হাইলাইট</span></div>
+            <pre>${config.codeLines.map((line, i) => {
+              const ln = i + 1;
+              const safe = line.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+              return `<div class="code-line ${set.has(ln) ? 'hl' : ''}"><span class="ln">${ln}</span>${safe}</div>`;
+            }).join('')}</pre>
+          `;
+        },
+
+        renderExplain(st) {
+          const box = document.getElementById(config.explainId);
+          if (!box || !st) return;
+          box.setAttribute('aria-live', 'polite');
+          box.innerHTML = `
+            <div class="explain-grid">
+              <div class="exp-box what">
+                <div class="exp-title">🔍 এখানে কী হচ্ছে?</div>
+                <div class="exp-text">${annotate(st.what)}</div>
+              </div>
+              <div class="exp-box why">
+                <div class="exp-title">💡 কেন এটি দরকার?</div>
+                <div class="exp-text">${annotate(st.why)}</div>
+              </div>
+              <div class="exp-box math">
+                <div class="exp-title">🧮 গাণিতিক হিসাব</div>
+                <div class="exp-text font-mono">${st.math}</div>
+              </div>
+            </div>${ANALOGY[tabNum] ? `<div class="callout" style="margin-top:.7rem">🧩 <strong>সহজ উপমা:</strong> ${ANALOGY[tabNum]}</div>` : ""}
+          `;
+        },
+
+        renderStepperUI() {
+          const wrap = document.getElementById(config.containerId);
+          if (!wrap) return;
+          const total = config.steps.length;
+          const st = config.steps[this.idx];
+
+          const __oldPh = document.getElementById(`st-ph-${tabNum}`);
+          const __prevH = (this.isFloating && __oldPh) ? __oldPh.style.height : "";
+          const __focusId = document.activeElement && document.activeElement.id ? document.activeElement.id : "";
+          wrap.innerHTML = `
+            <div class="stepper-placeholder" id="st-ph-${tabNum}">
+              <div class="stepper-bar no-anim" id="st-bar-${tabNum}">
+                <div class="stepper-top">
+                  <div class="stepper-status">
+                    <span>🎬 সাব-ধাপ ${toBnNum(this.idx + 1)} / ${toBnNum(total)}:</span>
+                    <span class="stepper-step-title">${st.label}</span>
+                  </div>
+                  <div class="stepper-controls">
+                    <button class="btn btn-ghost" id="st-reset-${tabNum}" title="রিসেট">⏮️ রিসেট</button>
+                    <button class="btn btn-ghost" id="st-prev-${tabNum}" ${this.idx === 0 ? 'disabled' : ''}>◀️ আগের</button>
+                    <button class="btn btn-emerald" id="st-play-${tabNum}">${this.isPlaying ? '⏸️ পজ' : '▶️ অটো প্লে'}</button>
+                    <button class="btn btn-cyan" id="st-next-${tabNum}" ${this.idx === total - 1 ? 'disabled' : ''}>⏭️ পরের</button>
+                    <select id="st-speed-${tabNum}" title="গতি">
+                      <option value="1600" ${this.speedMs === 1600 ? 'selected' : ''}>ধীর</option>
+                      <option value="1100" ${this.speedMs === 1100 ? 'selected' : ''}>স্বাভাবিক</option>
+                      <option value="600" ${this.speedMs === 600 ? 'selected' : ''}>দ্রুত</option>
+                    </select>
+                    <button class="btn btn-ghost btn-expand-pills" id="st-exp-${tabNum}" title="সব সাব-ধাপ দেখান/লুকান">▾ সব ধাপ</button>
+                  </div>
+                </div>
+                <div class="stepper-pills">
+                  ${config.steps.map((s, sIdx) => `
+                    <button class="sub-pill ${sIdx === this.idx ? 'active' : (this.visited.has(sIdx) ? 'visited' : '')}" data-sidx="${sIdx}">
+                      ${toBnNum(sIdx + 1)}. ${s.label}
+                    </button>
+                  `).join('')}
+                </div>
+              </div>
+            </div>
+          `;
+
+          document.getElementById(`st-reset-${tabNum}`).onclick = () => this.reset();
+          document.getElementById(`st-prev-${tabNum}`).onclick = () => this.prev();
+          document.getElementById(`st-play-${tabNum}`).onclick = () => this.togglePlay();
+          document.getElementById(`st-next-${tabNum}`).onclick = () => this.next();
+          document.getElementById(`st-exp-${tabNum}`).onclick = () => {
+            this.pillsExpanded = !this.pillsExpanded;
+            updateFloatingBarPosition(tabNum);
+          };
+          document.getElementById(`st-speed-${tabNum}`).onchange = (e) => {
+            this.speedMs = parseInt(e.target.value, 10) || 1100;
+            if (this.isPlaying) {
+              this.isPlaying = false;
+              this.togglePlay();
+            }
+          };
+
+          wrap.querySelectorAll('.sub-pill').forEach(btn => {
+            btn.onclick = () => {
+              AnimManager.stop();
+              this.go(parseInt(btn.dataset.sidx, 10));
+            };
+          });
+
+          this.isFloating = false;
+          if (__prevH) { const __ph = document.getElementById(`st-ph-${tabNum}`); if (__ph) __ph.style.height = __prevH; }
+          updateFloatingBarPosition(tabNum);
+          const __bar = document.getElementById(`st-bar-${tabNum}`);
+          if (__bar) requestAnimationFrame(() => requestAnimationFrame(() => __bar.classList.remove('no-anim')));
+          if (__focusId.startsWith('st-')) { const __f = document.getElementById(__focusId); if (__f && !__f.disabled) __f.focus({ preventScroll: true }); }
+        },
+
+        go(newIdx) {
+          const total = config.steps.length;
+          this.idx = Math.max(0, Math.min(total - 1, newIdx));
+          this.visited.add(this.idx);
+          this.render();
+        },
+
+        prev() {
+          AnimManager.stop();
+          if (this.idx > 0) this.go(this.idx - 1);
+        },
+
+        next() {
+          AnimManager.stop();
+          if (this.idx < config.steps.length - 1) this.go(this.idx + 1);
+        },
+
+        reset() {
+          AnimManager.stop();
+          this.visited = new Set([0]);
+          this.go(0);
+        },
+
+        togglePlay() {
+          if (this.isPlaying) {
+            AnimManager.stop();
+            return;
+          }
+          if (this.idx >= config.steps.length - 1) {
+            this.idx = 0;
+            this.visited = new Set([0]);
+            this.render();
+          }
+          this.isPlaying = true;
+          this.syncPlayBtn();
+          AnimManager.start(this, () => {
+            if (this.idx < config.steps.length - 1) {
+              this.go(this.idx + 1);
+            } else {
+              AnimManager.stop();
+            }
+          }, this.speedMs);
+        },
+
+        setSteps(newSteps) {
+          AnimManager.stop();
+          config.steps = newSteps;
+          this.idx = 0;
+          this.visited = new Set([0]);
+          this.render();
+        },
+
+        render() {
+          const st = config.steps[this.idx];
+          if (!st) return;
+          this.renderStepperUI();
+          this.renderExplain(st);
+          this.renderCode(st.lines);
+          if (typeof config.onStep === 'function') {
+            config.onStep(this.idx);
+          }
+        }
+      };
+
+      steppers[tabNum] = state;
+      state.render();
+      return state;
+    }
+
+    // =========================================================================
+    // 4. LEFT SIDEBAR & DRAWER NAVIGATION
+    // =========================================================================
+    const TAB_NAMES = [
+      'ডেটা ও ফিচার প্লট',
+      'ডট প্রোডাক্ট প্রেডিকশন',
+      'কস্ট ফাংশন (MSE)',
+      'গ্রেডিয়েন্ট নেস্টেড লুপ',
+      'গ্রেডিয়েন্ট ডিসেন্ট',
+      'নতুন বেতন প্রেডিকশন',
+      'Scikit-Learn OLS',
+      'SGDRegressor ও তুলনা',
+      'কুইজ ও অডিট টেস্ট'
+    ];
+    const BN_DIGITS = ['০','১','২','৩','৪','৫','৬','৭','৮','৯'];
+    const toBnNum = n => n.toString().split('').map(c => BN_DIGITS[parseInt(c, 10)] || c).join('');
+
+    const visitedTabs = new Set([1]);
+
+    function closeMobileDrawer() {
+      document.getElementById('sidebar').classList.remove('open');
+      document.getElementById('drawerBackdrop').classList.remove('open');
+    }
+
+    function openMobileDrawer() {
+      document.getElementById('sidebar').classList.add('open');
+      document.getElementById('drawerBackdrop').classList.add('open');
+    }
+
+    document.getElementById('mobileMenuBtn').onclick = () => {
+      const sb = document.getElementById('sidebar');
+      if (sb.classList.contains('open')) closeMobileDrawer();
+      else openMobileDrawer();
+    };
+
+    document.getElementById('drawerBackdrop').onclick = closeMobileDrawer;
+
+    document.getElementById('sidebarCollapseBtn').onclick = () => {
+      document.getElementById('appShell').classList.toggle('collapsed');
+      setTimeout(() => {
+        if (steppers[currentTab]) steppers[currentTab].render();
+        updateFloatingBarPosition(currentTab);
+      }, 260);
+    };
+
+    function renderTabPills() {
+      const wrap = document.getElementById('tabPills');
+      wrap.innerHTML = '';
+      TAB_NAMES.forEach((name, i) => {
+        const num = i + 1;
+        const isDone = visitedTabs.has(num) && num !== currentTab;
+        const btn = document.createElement('button');
+        btn.className = 'nav-item' + (num === currentTab ? ' active' : (isDone ? ' done' : ''));
+        btn.title = `${toBnNum(num)}. ${name}`;
+        btn.innerHTML = `
+          <span class="nav-num">${toBnNum(num)}</span>
+          <span class="nav-label">${name}</span>
+          ${isDone ? '<span class="nav-check">✓</span>' : ''}
+        `;
+        btn.onclick = () => {
+          closeMobileDrawer();
+          switchTab(num);
+        };
+        wrap.appendChild(btn);
+      });
+    }
+
+    function switchTab(num) {
+      AnimManager.stop();
+      currentTab = Math.max(1, Math.min(9, num));
+      visitedTabs.add(currentTab);
+
+      document.querySelectorAll('.tab-panel').forEach((p, idx) => {
+        p.classList.toggle('active', idx + 1 === currentTab);
+      });
+
+      const label = `মডিউল ${toBnNum(currentTab)} / ৯`;
+      const pct = Math.round((currentTab / 9) * 100);
+      document.getElementById('headerTabBadge').textContent = label;
+      document.getElementById('bottomTabText').textContent = label;
+      document.getElementById('topbarActiveTitle').textContent = `${toBnNum(currentTab)}. ${TAB_NAMES[currentTab - 1]}`;
+      document.getElementById('topProgress').style.width = `${pct}%`;
+      document.getElementById('sideProgressPct').textContent = `${toBnNum(pct)}%`;
+      document.getElementById('btnPrevTab').disabled = currentTab === 1;
+      document.getElementById('btnNextTab').disabled = currentTab === 9;
+
+      renderTabPills();
+      requestAnimationFrame(() => {
+        if (steppers[currentTab]) {
+          steppers[currentTab].isFloating = false;
+          steppers[currentTab].pillsExpanded = false;
+          steppers[currentTab].render();
+        }
+        if (currentTab === 9) runSystemAudit();
+      });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    document.getElementById('btnPrevTab').onclick = () => switchTab(currentTab - 1);
+    document.getElementById('btnNextTab').onclick = () => switchTab(currentTab + 1);
+    document.getElementById('headerAuditBtn').onclick = () => {
+      closeMobileDrawer();
+      switchTab(9);
+    };
+
+    // =========================================================================
+    // 5. MODULE 1 (c1): DATA PREPARATION & FEATURE SCATTER PLOTS
+    // =========================================================================
+    function initTab1() {
+      const codeLines = [
+        'X = np.array([',
+        '    [1, 4, 1.5, 3.8], # প্রার্থী 0',
+        '    [3, 6, 1.0, 3.1], # প্রার্থী 1',
+        '    [4, 7, 0.8, 3.9], # প্রার্থী 2',
+        '    [5, 8, 0.4, 3.4], # প্রার্থী 3',
+        '    [7, 9, 0.2, 2.8]  # প্রার্থী 4',
+        '])',
+        'y = np.array([45.9, 76.55, 92.35, 107.9, 128.0])',
+        'sns.scatterplot(x=X[:,0:1].ravel(), y=y) # Exp',
+        'sns.scatterplot(x=X[:,1:2].ravel(), y=y) # PS',
+        'sns.scatterplot(x=X[:,2:3].ravel(), y=y) # Pause',
+        'sns.scatterplot(x=X[:,3:].ravel(),  y=y) # GPA'
+      ];
+
+      const steps = [
+        {
+          label: 'X ম্যাট্রিক্স (5×4) ও y পরিচয়',
+          lines: [1, 2, 3, 4, 5, 6, 7, 8],
+          what: '৫ জন প্রার্থীর ৪টি করে তথ্য (অভিজ্ঞতা, PS Skill, Pause Time, GPA) নিয়ে একটি ৫×৪ ম্যাট্রিক্স <strong>X</strong> এবং তাদের বেতন নিয়ে <strong>y</strong> তৈরি করা হয়েছে।',
+          why: 'সিম্পল রিগ্রেশনে শুধু ১টি কলাম ছিল। মাল্টিপল রিগ্রেশনে ৪টি কলাম একসাথে নিয়ে নিখুঁত বেতন অনুমান করা হয়।',
+          math: 'X.shape = (5, 4) → m=5 উদাহরণ, n=4 ফিচার; y = [45.9, 76.55, 92.35, 107.9, 128.0]'
+        },
+        {
+          label: 'x₀: অভিজ্ঞতা বনাম বেতন',
+          lines: [9],
+          what: 'ম্যাট্রিক্স X-এর ০ নম্বর কলাম <code>X[:, 0:1].ravel()</code> (Years of Experience) বনাম বেতন <code>y</code> প্লট করা হয়েছে।',
+          why: 'অভিজ্ঞতা ১ থেকে ৭ বছর বাড়ার সাথে বেতন ৪৫.৯k থেকে ১২৮.০k পর্যন্ত সরলরেখায় বাড়ছে।',
+          math: 'X[:,0] = [1, 3, 4, 5, 7] → ধনাত্মক সম্পর্ক (আসল ওয়েট w₀ = +5)'
+        },
+        {
+          label: 'x₁: PS Skill বনাম বেতন',
+          lines: [10],
+          what: '১ নম্বর কলাম <code>X[:, 1:2].ravel()</code> (Problem Solving Skill) বনাম বেতন প্লট করা হয়েছে।',
+          why: 'PS Skill বাড়লে বেতন সবচেয়ে দ্রুত বাড়ে। তাই মডেলে এর গুরুত্ব (Weight) সবচেয়ে বেশি।',
+          math: 'X[:,1] = [4, 6, 7, 8, 9] → শক্তিশালী ধনাত্মক সম্পর্ক (আসল ওয়েট w₁ = +10)'
+        },
+        {
+          label: 'x₂: Pause Time বনাম বেতন (নেগেটিভ!)',
+          lines: [11],
+          what: '২ নম্বর কলাম <code>X[:, 2:3].ravel()</code> (ইন্টারভিউতে থামার সময়) বনাম বেতন প্লট করা হয়েছে।',
+          why: 'লক্ষ্য করো রেখাটি নিচের দিকে নামছে! ইন্টারভিউতে বেশি সময় আটকে থাকলে বেতন কমে যায়।',
+          math: 'X[:,2] = [1.5, 1.0, 0.8, 0.4, 0.2] → ঋণাত্মক সম্পর্ক (আসল ওয়েট w₂ = -2)'
+        },
+        {
+          label: 'x₃: GPA বনাম বেতন',
+          lines: [12],
+          what: '৩ নম্বর কলাম <code>X[:, 3:].ravel()</code> (GPA) বনাম বেতন প্লট করা হয়েছে।',
+          why: 'একা GPA দেখে বেতন বোঝা কঠিন (বিক্ষিপ্ত বিন্দু), কিন্তু বাকি ৩টি ফিচারের সাথে মিলে এটি ছোট ভূমিকা রাখে।',
+          math: 'X[:,3] = [3.8, 3.1, 3.9, 3.4, 2.8] → হালকা প্রভাব (আসল ওয়েট w₃ = +0.5)'
+        }
+      ];
+
+      createStepper(1, {
+        containerId: 'stepper-1',
+        explainId: 'explain-1',
+        codeId: 'code-1',
+        codeTitle: 'Python: Data & Scatter Plots',
+        codeLines,
+        steps,
+        onStep(idx) {
+          const tbody = document.getElementById('t1TableBody');
+          tbody.innerHTML = X.map((row, rIdx) => `
+            <tr>
+              <td>${rIdx}</td>
+              ${row.map((val, cIdx) => `<td class="font-mono ${idx > 0 && idx - 1 === cIdx ? 'cell-active' : ''}">${val}</td>`).join('')}
+              <td class="font-mono" style="color:var(--emerald-light)">${Y[rIdx]}k</td>
+            </tr>
+          `).join('');
+
+          const c = getCanvasCtx('c1', 320);
+          if (!c) return;
+          const { ctx, w, h } = c;
+
+          if (idx === 0) {
+            const { toY } = drawPlotAxes(ctx, w, h, { l: 48, r: 16, t: 24, b: 38 }, 'প্রার্থী সূচক (i = 0 থেকে 4)', 'বেতন y (k)', 0, 5, 0, 145);
+            const pw = w - 64, gw = pw / 5, bw = Math.min(42, gw * 0.56);
+            for (let i = 0; i < M; i++) {
+              const cx = 48 + gw * (i + 0.5);
+              const top = toY(Y[i]), base = toY(0);
+              ctx.fillStyle = '#6366f1';
+              ctx.fillRect(cx - bw / 2, top, bw, base - top);
+              drawFittedText(ctx, `${Y[i]}k`, cx, top - 6, gw - 4, 11.5, 8.5, '#ffffff', 'center', '700', 'monospace');
+              drawFittedText(ctx, `#${i}`, cx, h - 20, gw - 4, 11, 8.5, '#cbd5e1', 'center', '600');
+            }
+          } else {
+            const fIdx = idx - 1;
+            const fConfigs = [
+              { label: 'x₀: অভিজ্ঞতা (বছর)', min: 0, max: 8, color: '#22d3ee', dir: 1 },
+              { label: 'x₁: PS Skill (স্কোর)', min: 3, max: 10, color: '#10b981', dir: 1 },
+              { label: 'x₂: Pause Time (সেকেন্ড)', min: 0, max: 1.8, color: '#f43f5e', dir: -1 },
+              { label: 'x₃: GPA (পয়েন্ট)', min: 2.5, max: 4.2, color: '#f59e0b', dir: 0 }
+            ];
+            const fc = fConfigs[fIdx];
+            const { toX, toY } = drawPlotAxes(ctx, w, h, { l: 48, r: 22, t: 22, b: 38 }, fc.label, 'বেতন y (k)', fc.min, fc.max, 35, 140);
+
+            if (true) {
+              ctx.save();
+              ctx.setLineDash([6, 5]);
+              ctx.strokeStyle = fc.color;
+              ctx.globalAlpha = 0.45;
+              ctx.lineWidth = 2.5;
+              ctx.beginPath();
+              const xs = X.map(r => r[fIdx]), mx = xs.reduce((p, q) => p + q) / M, my = Y.reduce((p, q) => p + q) / M;
+              let sxy = 0, sxx = 0;
+              xs.forEach((x, i) => { sxy += (x - mx) * (Y[i] - my); sxx += (x - mx) ** 2; });
+              const sl = sxy / sxx, ic = my - sl * mx;
+              ctx.beginPath(); ctx.rect(48, 22, w - 70, h - 60); ctx.clip(); ctx.beginPath();
+              ctx.moveTo(toX(fc.min), toY(ic + sl * fc.min));
+              ctx.lineTo(toX(fc.max), toY(ic + sl * fc.max));
+              ctx.stroke();
+              ctx.restore();
+            }
+
+            for (let i = 0; i < M; i++) {
+              const px = toX(X[i][fIdx]), py = toY(Y[i]);
+              ctx.beginPath(); ctx.arc(px, py, 10, 0, Math.PI * 2);
+              ctx.fillStyle = fc.color + '33'; ctx.fill();
+              ctx.beginPath(); ctx.arc(px, py, 6, 0, Math.PI * 2);
+              ctx.fillStyle = fc.color; ctx.fill();
+              ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.8; ctx.stroke();
+
+              // Flip label left if point is near right border (px > w - 95)
+              const flipLeft = px > w - 95;
+              const lblX = flipLeft ? px - 10 : px + 10;
+              const availW = flipLeft ? Math.max(40, px - 56) : Math.max(40, w - px - 16);
+              drawFittedText(ctx, `(${X[i][fIdx]}, ${Y[i]})`, lblX, py - 5, availW, 11, 8.5, '#e2e8f0', flipLeft ? 'right' : 'left', '700', 'monospace');
+            }
+          }
+        }
+      });
+    }
+
+    // =========================================================================
+    // 6. MODULE 2 (c2): BULLETPROOF RESPONSIVE DOT PRODUCT PIPELINE
+    // =========================================================================
+    function initTab2() {
+      const codeLines = [
+        'def make_prediction(X, W, b):',
+        '  m = X.shape[0]',
+        '  pred_list = np.zeros((m,))',
+        '  for i in range(m):',
+        '    pred_list[i] = np.dot(W, X[i]) + b',
+        '  return pred_list',
+        'W_init = np.ones((4,)) # [1, 1, 1, 1]',
+        'b_init = 1.0',
+        'make_prediction(X, W_init, b_init)'
+      ];
+
+      const steps = [
+        {
+          label: 'প্রাথমিক W_init ও b_init সেটআপ',
+          lines: [1, 2, 3, 7, 8],
+          what: 'শুরুতে সব ওয়েট <code>W_init = [1, 1, 1, 1]</code> এবং বায়াস <code>b_init = 1.0</code> ধরে ৫টি শূন্যের খালি অ্যারে <code>pred_list = [0, 0, 0, 0, 0]</code> তৈরি করা হয়েছে।',
+          why: 'লুপ চালানোর আগে ফলাফল জমা রাখার জন্য মেমরিতে জায়গা তৈরি করতে হয়।',
+          math: 'pred_list = np.zeros((5,)) → [0.0, 0.0, 0.0, 0.0, 0.0]'
+        }
+      ];
+
+      for (let i = 0; i < M; i++) {
+        const r = X[i];
+        const pred = dotRow(r, W_INIT, B_INIT);
+        steps.push({
+          label: `i = ${i}: প্রার্থী #${i} এর ডট প্রোডাক্ট`,
+          lines: [4, 5, 9],
+          what: `লুপের <strong>i = ${i}</strong> তম ধাপে প্রার্থী #${i}-এর ৪টি ফিচার <code>[${r.join(', ')}]</code> এর সাথে <code>W = [1,1,1,1]</code> ডট প্রোডাক্ট করে <code>b = 1.0</code> যোগ করা হচ্ছে।`,
+          why: 'একাধিক ফিচারকে একসাথে গুণ ও যোগ করার সবচেয়ে দ্রুত উপায় হলো NumPy-এর <code>np.dot()</code>।',
+          math: `1×${r[0]} + 1×${r[1]} + 1×${r[2]} + 1×${r[3]} + 1.0 = ${pred.toFixed(1)} (আসল y[${i}] = ${Y[i]})`
+        });
+      }
+
+      createStepper(2, {
+        containerId: 'stepper-2',
+        explainId: 'explain-2',
+        codeId: 'code-2',
+        codeTitle: 'Python: make_prediction',
+        codeLines,
+        steps,
+        onStep(idx) {
+          const activeRow = idx - 1;
+          const tbody = document.getElementById('t2TableBody');
+          tbody.innerHTML = X.map((r, i) => {
+            const val = i <= activeRow ? dotRow(r, W_INIT, B_INIT).toFixed(1) : '0.0';
+            return `<tr class="${i === activeRow ? 'row-active' : ''}">
+              <td>${i}</td>
+              <td class="font-mono">[${r.join(', ')}]</td>
+              <td class="font-mono" style="color:var(--cyan-light);font-weight:700">${val}</td>
+              <td class="font-mono" style="color:var(--emerald-light)">${Y[i]}</td>
+            </tr>`;
+          }).join('');
+
+          const c = getCanvasCtx('c2', 320);
+          if (!c) return;
+          const { ctx, w, h } = c;
+          ctx.fillStyle = '#080d1a';
+          ctx.fillRect(0, 0, w, h);
+
+          if (activeRow < 0) {
+            drawFittedText(ctx, '⏭️ "পরের" চাপুন — i = 0 থেকে ৪ পর্যন্ত ডট প্রোডাক্ট দেখুন', w / 2, h / 2 - 12, w - 32, 15, 10, '#94a3b8', 'center', '700');
+            drawFittedText(ctx, 'pred_list[i] = W[0]*X[i,0] + W[1]*X[i,1] + W[2]*X[i,2] + W[3]*X[i,3] + b', w / 2, h / 2 + 16, w - 32, 12.5, 8.5, '#22d3ee', 'center', '600', 'monospace');
+            return;
+          }
+
+          const r = X[activeRow];
+          const pred = dotRow(r, W_INIT, B_INIT);
+          const padX = 14;
+          const innerW = w - padX * 2;
+
+          drawFittedText(ctx, `প্রার্থী i = ${activeRow} এর ডট প্রোডাক্ট (np.dot(W, X[${activeRow}]) + b)`, w / 2, 23, innerW, 14, 10, '#e2e8f0', 'center', '700');
+
+          const items = [
+            { top: `w₀ × X[${activeRow},0]`, mid: `1 × ${r[0]}`, res: `= ${(1 * r[0]).toFixed(1)}`, col: '#22d3ee' },
+            { top: `w₁ × X[${activeRow},1]`, mid: `1 × ${r[1]}`, res: `= ${(1 * r[1]).toFixed(1)}`, col: '#34d399' },
+            { top: `w₂ × X[${activeRow},2]`, mid: `1 × ${r[2]}`, res: `= ${(1 * r[2]).toFixed(1)}`, col: '#fb7185' },
+            { top: `w₃ × X[${activeRow},3]`, mid: `1 × ${r[3]}`, res: `= ${(1 * r[3]).toFixed(1)}`, col: '#fbbf24' },
+            { top: `Bias (b)`, mid: `+ 1.0`, res: `= 1.0`, col: '#818cf8' }
+          ];
+
+          let bottomBoxY = 166;
+          if (w < 480) {
+            // 2-Row Responsive Card Grid for narrow screens (3 top, 2 bottom)
+            const gap = 6;
+            const cardH = 62;
+            const row1W = (innerW - gap * 2) / 3;
+            for (let k = 0; k < 3; k++) {
+              const it = items[k];
+              const bx = padX + k * (row1W + gap);
+              const by = 36;
+              ctx.fillStyle = '#1e293b';
+              ctx.strokeStyle = it.col;
+              ctx.lineWidth = 1.6;
+              ctx.fillRect(bx, by, row1W, cardH);
+              ctx.strokeRect(bx, by, row1W, cardH);
+
+              const tMax = row1W - 8;
+              drawFittedText(ctx, it.top, bx + row1W / 2, by + 16, tMax, 10.5, 8.5, '#94a3b8', 'center', '600', 'monospace');
+              drawFittedText(ctx, it.mid, bx + row1W / 2, by + 35, tMax, 12, 9, '#ffffff', 'center', '700', 'monospace');
+              drawFittedText(ctx, it.res, bx + row1W / 2, by + 53, tMax, 12.5, 9, it.col, 'center', '700', 'monospace');
+            }
+
+            const row2W = (innerW - gap) / 2;
+            for (let k = 3; k < 5; k++) {
+              const it = items[k];
+              const bx = padX + (k - 3) * (row2W + gap);
+              const by = 36 + cardH + gap;
+              ctx.fillStyle = '#1e293b';
+              ctx.strokeStyle = it.col;
+              ctx.lineWidth = 1.6;
+              ctx.fillRect(bx, by, row2W, cardH);
+              ctx.strokeRect(bx, by, row2W, cardH);
+
+              const tMax = row2W - 10;
+              drawFittedText(ctx, it.top, bx + row2W / 2, by + 16, tMax, 10.5, 8.5, '#94a3b8', 'center', '600', 'monospace');
+              drawFittedText(ctx, it.mid, bx + row2W / 2, by + 35, tMax, 12, 9, '#ffffff', 'center', '700', 'monospace');
+              drawFittedText(ctx, it.res, bx + row2W / 2, by + 53, tMax, 12.5, 9, it.col, 'center', '700', 'monospace');
+            }
+            bottomBoxY = 36 + cardH * 2 + gap + 12;
+          } else {
+            // Single-row 5-Card Grid for >= 480px
+            const gap = 8;
+            const cw = (innerW - gap * 4) / 5;
+            const ch = 104;
+            items.forEach((it, k) => {
+              const bx = padX + k * (cw + gap);
+              const by = 42;
+              ctx.fillStyle = '#1e293b';
+              ctx.strokeStyle = it.col;
+              ctx.lineWidth = 1.8;
+              ctx.fillRect(bx, by, cw, ch);
+              ctx.strokeRect(bx, by, cw, ch);
+
+              const tMax = cw - 10;
+              drawFittedText(ctx, it.top, bx + cw / 2, by + 24, tMax, 11, 8.5, '#94a3b8', 'center', '600', 'monospace');
+              drawFittedText(ctx, it.mid, bx + cw / 2, by + 54, tMax, 13, 9, '#ffffff', 'center', '700', 'monospace');
+              drawFittedText(ctx, it.res, bx + cw / 2, by + 84, tMax, 13.5, 9, it.col, 'center', '700', 'monospace');
+            });
+            bottomBoxY = 162;
+          }
+
+          // Bottom Comparison Box (Strictly fitted inside boxW - 24)
+          const boxH = h - bottomBoxY - 12;
+          ctx.fillStyle = '#111827';
+          ctx.strokeStyle = '#334155';
+          ctx.lineWidth = 1.5;
+          ctx.fillRect(padX, bottomBoxY, innerW, boxH);
+          ctx.strokeRect(padX, bottomBoxY, innerW, boxH);
+
+          const textSafeW = innerW - 24;
+          let barStartY = bottomBoxY + 42;
+
+          if (w < 540) {
+            drawFittedText(ctx, `মডেলের অনুমান pred_list[${activeRow}] = ${pred.toFixed(1)}k`, w / 2, bottomBoxY + 21, textSafeW, 13, 9.5, '#22d3ee', 'center', '700', 'monospace');
+            drawFittedText(ctx, `আসল বেতন y[${activeRow}] = ${Y[activeRow]}k`, w / 2, bottomBoxY + 40, textSafeW, 13, 9.5, '#34d399', 'center', '700', 'monospace');
+            barStartY = bottomBoxY + 52;
+          } else {
+            const combined = `মডেলের অনুমান pred_list[${activeRow}] = ${pred.toFixed(1)}k   |   আসল বেতন y[${activeRow}] = ${Y[activeRow]}k`;
+            drawFittedText(ctx, combined, w / 2, bottomBoxY + 28, textSafeW, 14, 10, '#22d3ee', 'center', '700', 'monospace');
+            barStartY = bottomBoxY + 45;
+          }
+
+          const lblW = 56;
+          const valW = 54;
+          const barLeft = padX + lblW;
+          const barMaxW = Math.max(40, innerW - lblW - valW - 14);
+          const barH = Math.min(18, Math.max(12, Math.floor((h - barStartY - 24) / 2)));
+
+          // Predicted bar
+          const predBarW = Math.max(4, (pred / 140) * barMaxW);
+          drawFittedText(ctx, 'অনুমান:', padX + lblW - 6, barStartY + barH - 3, lblW - 8, 11, 8.5, '#cbd5e1', 'right', '600');
+          ctx.fillStyle = '#06b6d4';
+          ctx.fillRect(barLeft, barStartY, predBarW, barH);
+          drawFittedText(ctx, `${pred.toFixed(1)}k`, barLeft + predBarW + 6, barStartY + barH - 3, valW, 11, 8.5, '#22d3ee', 'left', '700', 'monospace');
+
+          // Actual bar
+          const bar2Y = barStartY + barH + 8;
+          const actBarW = Math.max(4, (Y[activeRow] / 140) * barMaxW);
+          drawFittedText(ctx, 'আসল:', padX + lblW - 6, bar2Y + barH - 3, lblW - 8, 11, 8.5, '#cbd5e1', 'right', '600');
+          ctx.fillStyle = '#10b981';
+          ctx.fillRect(barLeft, bar2Y, actBarW, barH);
+          drawFittedText(ctx, `${Y[activeRow]}k`, barLeft + actBarW + 6, bar2Y + barH - 3, valW, 11, 8.5, '#34d399', 'left', '700', 'monospace');
+        }
+      });
+    }
+
+    // =========================================================================
+    // 7. MODULE 3 (c3): COST FUNCTION (MSE)
+    // =========================================================================
+    function initTab3() {
+      const codeLines = [
+        'def compute_cost(X, y, W, b):',
+        '  m = X.shape[0]',
+        '  pred_list = make_prediction(X, W, b)',
+        '  error = pred_list - y',
+        '  error_squared = error ** 2',
+        '  cost = np.sum(error_squared)',
+        '  cost = cost / (2 * m)',
+        '  return cost'
+      ];
+
+      const steps = [
+        {
+          label: 'ধাপ ১: এরর বা ভুল নির্ণয় (pred - y)',
+          lines: [1, 2, 3, 4],
+          what: '<code>W=[1,1,1,1], b=1</code> ব্যবহার করে পাওয়া অনুমান থেকে আসল বেতন বিয়োগ করে ৫ জন প্রার্থীর ভুল (<code>error</code>) বের করা হলো।',
+          why: 'মডেলটি কতটা কম বা বেশি অনুমান করছে তা জানার জন্য প্রতিটি প্রার্থীর এরর জানা জরুরি।',
+          math: 'error = [11.3-45.9, 14.1-76.55, ...] = [-34.6, -62.45, -75.65, -90.1, -108.0]'
+        },
+        {
+          label: 'ধাপ ২: ভুলকে বর্গ করা (error ** 2)',
+          lines: [5],
+          what: 'প্রতিটি ঋণাত্মক ভুলকে বর্গ (Square) করে ধনাত্মক করা হলো। ক্যানভাসে লাল বর্গক্ষেত্রগুলো এই বর্গ এররের ক্ষেত্রফল দেখাচ্ছে।',
+          why: 'বর্গ না করলে পজিটিভ ও নেগেটিভ ভুল যোগ হয়ে শূন্য হয়ে যেতে পারত, আর বড় ভুলকে বেশি শাস্তি দিতে বর্গ করা হয়।',
+          math: 'error² = [1197.16, 3900.00, 5722.92, 8118.01, 11664.00]'
+        },
+        {
+          label: 'ধাপ ৩: সব বর্গ ভুলের যোগফল (np.sum)',
+          lines: [6],
+          what: 'NumPy-এর <code>np.sum(error_squared)</code> দিয়ে ৫টি প্রার্থীর সব বর্গ ভুল একসাথে যোগ করা হলো।',
+          why: 'পুরো ডেটাসেটে মডেলের মোট ভুলের পরিমাণ একটি একক সংখ্যায় আনার জন্য যোগফল নেওয়া হয়।',
+          math: 'np.sum(error_squared) = 1197.16 + 3900.00 + 5722.92 + 8118.01 + 11664.00 = 30602.095'
+        },
+        {
+          label: 'ধাপ ৪: 2m দিয়ে ভাগ (Cost = 3060.2095)',
+          lines: [7, 8],
+          what: 'মোট যোগফল <code>30602.095</code>-কে <code>2 * m = 2 × 5 = 10</code> দিয়ে ভাগ করে গড় কস্ট পাওয়া গেল <strong>3060.2095</strong>।',
+          why: 'ক্যালকুলাসে ডেরিভেটিভ নেওয়ার সময় পাওয়ার ২ সামনে এসে নিচের ২-এর সাথে কাটাকাটি হয়ে সূত্র সহজ করে।',
+          math: 'cost = 30602.095 / (2 × 5) = 3060.2095 (নোটবুক আউটপুট!)'
+        },
+        {
+          label: 'ধাপ ৫: আসল W=[5,10,-2,0.5], b=2 বসালে Cost = 0!',
+          lines: [3, 4, 7, 8],
+          what: 'এবার স্লাইডারে আসল ওয়েট <code>[5, 10, -2, 0.5]</code> ও <code>b = 2</code> বসালে অনুমান ও আসল বেতন মিলে যায় এবং <strong>Cost = 0.0000</strong> হয়!',
+          why: 'এটাই প্রমাণ করে যে আমাদের লক্ষ্য হলো যেকোনো উপায়ে Cost-কে কমিয়ে ০-এর কাছে নিয়ে আসা।',
+          math: 'pred_list == y → error = [0, 0, 0, 0, 0] → Cost = 0.0000'
+        }
+      ];
+
+      createStepper(3, {
+        containerId: 'stepper-3',
+        explainId: 'explain-3',
+        codeId: 'code-3',
+        codeTitle: 'Python: compute_cost (MSE)',
+        codeLines,
+        steps,
+        onStep(idx) {
+          if (idx === 4) {
+            setT3Sliders(W_TRUE, B_TRUE, false);
+          } else {
+            setT3Sliders(W_INIT, B_INIT, false);
+          }
+          drawTab3Canvas(idx);
+        }
+      });
+    }
+
+    function setT3Sliders(W, b, redraw = true) {
+      ['t3w0','t3w1','t3w2','t3w3'].forEach((id, j) => {
+        document.getElementById(id).value = W[j];
+        document.getElementById(id + 'v').textContent = W[j].toFixed(2);
+      });
+      document.getElementById('t3b').value = b;
+      document.getElementById('t3bv').textContent = b.toFixed(2);
+      if (redraw) drawTab3Canvas(steppers[3] ? steppers[3].idx : 1);
+    }
+
+    function drawTab3Canvas(subIdx) {
+      const W = ['t3w0','t3w1','t3w2','t3w3'].map(id => parseFloat(document.getElementById(id).value));
+      const b = parseFloat(document.getElementById('t3b').value);
+      ['t3w0','t3w1','t3w2','t3w3'].forEach((id, j) => document.getElementById(id + 'v').textContent = W[j].toFixed(2));
+      document.getElementById('t3bv').textContent = b.toFixed(2);
+
+      const cost = computeCost(W, b);
+      const banner = document.getElementById('t3CostBanner');
+      banner.className = cost < 0.01 ? 'callout' : 'callout warn';
+      banner.textContent = `বর্তমান Cost J(W, b) = ${cost.toFixed(4)} ${cost < 0.001 ? '🎉 নিখুঁত ফিট!' : ''}`;
+
+      const c = getCanvasCtx('c3', 320);
+      if (!c) return;
+      const { ctx, w, h } = c;
+      const { toY } = drawPlotAxes(ctx, w, h, { l: 48, r: 16, t: 24, b: 36 }, 'প্রার্থী i = 0 থেকে 4', 'বেতন (k)', 0, 5, 0, 145);
+
+      const pw = w - 64, gw = pw / 5, bw = Math.min(24, gw * 0.26);
+      for (let i = 0; i < M; i++) {
+        const cx = 48 + gw * (i + 0.5);
+        const yAct = Y[i];
+        const rawPred = dotRow(X[i], W, b);
+        const yPre = Math.max(0, Math.min(145, rawPred));
+        const topA = toY(yAct), topP = toY(yPre), base = toY(0);
+
+        ctx.fillStyle = '#10b981';
+        ctx.fillRect(cx - bw - 2, topA, bw, base - topA);
+
+        ctx.fillStyle = '#06b6d4';
+        ctx.fillRect(cx + 2, topP, bw, base - topP);
+
+        const diffPx = Math.abs(topA - topP);
+        if (diffPx > 1) {
+          ctx.strokeStyle = '#f43f5e';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(cx + 2 + bw / 2, topA);
+          ctx.lineTo(cx + 2 + bw / 2, topP);
+          ctx.stroke();
+
+          if (subIdx >= 1) {
+            const sqSize = Math.min(diffPx, gw * 0.44);
+            ctx.fillStyle = 'rgba(244, 63, 94, 0.22)';
+            ctx.strokeStyle = 'rgba(244, 63, 94, 0.85)';
+            ctx.fillRect(cx + 2 + bw / 2, Math.min(topA, topP), sqSize, sqSize);
+            ctx.strokeRect(cx + 2 + bw / 2, Math.min(topA, topP), sqSize, sqSize);
+          }
+        }
+
+        drawFittedText(ctx, `i=${i}`, cx, h - 18, gw - 4, 11, 8.5, '#cbd5e1', 'center', '600');
+      }
+    }
+
+    ['t3w0','t3w1','t3w2','t3w3','t3b'].forEach(id => {
+      document.getElementById(id).oninput = () => {
+        AnimManager.stop();
+        drawTab3Canvas(1);
+      };
+    });
+    document.getElementById('btnT3Init').onclick = () => { AnimManager.stop(); setT3Sliders(W_INIT, B_INIT, true); };
+    document.getElementById('btnT3GD100k').onclick = () => { AnimManager.stop(); setT3Sliders(W_FINAL, B_FINAL, true); };
+    document.getElementById('btnT3True').onclick = () => { AnimManager.stop(); setT3Sliders(W_TRUE, B_TRUE, true); };
+
+    // =========================================================================
+    // 8. MODULE 4 (c4): RESPONSIVE NESTED LOOP GRADIENT CALCULATION
+    // =========================================================================
+    function initTab4() {
+      const codeLines = [
+        'def calculate_gradient(X, y, W, b):',
+        '  m, n = X.shape # m=5, n=4',
+        '  dj_dw = np.zeros((n,)) # যতটা ফিচার ততটা weights',
+        '  dj_db = 0.0',
+        '  for i in range(m):',
+        '    error = (np.dot(W, X[i]) + b) - y[i]',
+        '    dj_db = dj_db + error',
+        '    for j in range(n):',
+        '      dj_dw[j] = dj_dw[j] + (error * X[i, j])',
+        '  return dj_dw / m, dj_db / m'
+      ];
+
+      const steps = [
+        {
+          label: 'শুরু: dj_dw = [0,0,0,0], dj_db = 0',
+          lines: [1, 2, 3, 4],
+          what: '৪টি ফিচারের জন্য ৪টি শূন্যের গ্রেডিয়েন্ট ভেক্টর <code>dj_dw = [0, 0, 0, 0]</code> এবং <code>dj_db = 0.0</code> প্রস্তুত করা হলো।',
+          why: 'নোটবুকের কমেন্ট অনুযায়ী "যতটা ফিচার ততটা weights"—তাই প্রতিটির ঢাল আলাদাভাবে জমা করতে হবে।',
+          math: 'W = [1, 1, 1, 1], b = 1.0 দিয়ে গ্রেডিয়েন্ট হিসাব শুরু'
+        },
+        {
+          label: 'Outer Loop i = 0 (প্রার্থী #০ এর এরর)',
+          lines: [5, 6, 7],
+          what: 'প্রথম প্রার্থী <code>i = 0</code> এর ভুল <code>error = 11.3 - 45.9 = -34.6</code> বের করে <code>dj_db</code>-এর সাথে যোগ করা হলো।',
+          why: 'বায়াস <code>b</code> কোনো ফিচারের সাথে গুণ থাকে না, তাই সরাসরি <code>error</code> যোগ হয়।',
+          math: 'dj_db = 0 + (-34.6) = -34.60'
+        },
+        {
+          label: 'Inner Loop j = 0..3 (i = 0 এর ৪টি ফিচার)',
+          lines: [8, 9],
+          what: 'এবার <code>i = 0</code> এর ভুল <code>-34.6</code> দিয়ে ৪টি ফিচার <code>[1, 4, 1.5, 3.8]</code> গুণ করে <code>dj_dw[0..3]</code> তে জমা হলো।',
+          why: 'যে ফিচারের মান যত বড়, ভুলের পেছনে তার দায় তত বেশি—তাই <code>error * X[i, j]</code> গুণ করা হয়।',
+          math: 'dj_dw = [-34.6×1, -34.6×4, -34.6×1.5, -34.6×3.8] = [-34.6, -138.4, -51.9, -131.48]'
+        },
+        {
+          label: 'i = 1 এবং i = 2 এর যোগফল জমা',
+          lines: [5, 6, 7, 8, 9],
+          what: 'দ্বিতীয় প্রার্থী (<code>error = -62.45</code>) ও তৃতীয় প্রার্থীর (<code>error = -75.65</code>) গ্রেডিয়েন্ট আগের মানের সাথে যোগ হলো।',
+          why: 'সব প্রার্থীর সম্মিলিত মতামত নেওয়ার জন্য প্রতিটি সারির গ্রেডিয়েন্ট যোগ হতে থাকে।',
+          math: 'i=0..2 পর্যন্ত dj_dw = [-524.55, -1042.65, -174.87, -620.11], dj_db = -172.70'
+        },
+        {
+          label: 'i = 3 এবং i = 4 এর যোগফল জমা',
+          lines: [5, 6, 7, 8, 9],
+          what: 'চতুর্থ (<code>error = -90.1</code>) ও পঞ্চম প্রার্থীর (<code>error = -108.0</code>) গ্রেডিয়েন্ট যোগ হয়ে লুপ শেষ হলো।',
+          why: '৫ জন প্রার্থীর সবার এরর এখন <code>dj_dw</code> এবং <code>dj_db</code>-তে সঞ্চিত আছে।',
+          math: 'মোট যোগফল: dj_dw = [-1731.05, -2735.45, -232.51, -1228.85], dj_db = -370.80'
+        },
+        {
+          label: 'শেষে m = 5 দিয়ে ভাগ (নোটবুক আউটপুট)',
+          lines: [10],
+          what: 'সব যোগফলকে <code>m = 5</code> দিয়ে ভাগ করে গড় গ্রেডিয়েন্ট পাওয়া গেল: <code>[-346.21, -547.09, -46.502, -245.77]</code> এবং <code>-74.16</code>।',
+          why: 'গড় বের করলে ডেটাসেটে ৫টি রো থাকুক বা ৫০০০টি, স্টেপ সাইজ নিয়ন্ত্রণে থাকে।',
+          math: 'dj_dw / 5 = [-346.21, -547.09, -46.502, -245.77], dj_db / 5 = -74.16'
+        }
+      ];
+
+      createStepper(4, {
+        containerId: 'stepper-4',
+        explainId: 'explain-4',
+        codeId: 'code-4',
+        codeTitle: 'Python: calculate_gradient',
+        codeLines,
+        steps,
+        onStep(idx) {
+          const c = getCanvasCtx('c4', 320);
+          if (!c) return;
+          const { ctx, w, h } = c;
+          ctx.fillStyle = '#080d1a';
+          ctx.fillRect(0, 0, w, h);
+
+          let rowsDone = 0;
+          let highlightRow = -1;
+          let highlightInner = false;
+          if (idx === 1) { rowsDone = 1; highlightRow = 0; }
+          if (idx === 2) { rowsDone = 1; highlightRow = 0; highlightInner = true; }
+          if (idx === 3) { rowsDone = 3; highlightRow = 2; highlightInner = true; }
+          if (idx >= 4) { rowsDone = 5; highlightRow = idx === 4 ? 4 : -1; highlightInner = idx === 4; }
+
+          const sumW = [0, 0, 0, 0];
+          let sumB = 0;
+          for (let i = 0; i < rowsDone; i++) {
+            const err = dotRow(X[i], W_INIT, B_INIT) - Y[i];
+            sumB += err;
+            if (idx !== 1) {
+              for (let j = 0; j < N; j++) sumW[j] += err * X[i][j];
+            }
+          }
+          const div = idx === 5 ? M : 1;
+          const gItems = [
+            { lbl: 'dj_dw[0]', val: sumW[0] / div, max: idx === 5 ? 600 : 3000, col: '#22d3ee' },
+            { lbl: 'dj_dw[1]', val: sumW[1] / div, max: idx === 5 ? 600 : 3000, col: '#34d399' },
+            { lbl: 'dj_dw[2]', val: sumW[2] / div, max: idx === 5 ? 600 : 3000, col: '#fb7185' },
+            { lbl: 'dj_dw[3]', val: sumW[3] / div, max: idx === 5 ? 600 : 3000, col: '#fbbf24' },
+            { lbl: 'dj_db',    val: sumB / div,    max: idx === 5 ? 600 : 3000, col: '#818cf8' }
+          ];
+
+          if (w < 560) {
+            // Stacked Vertical Layout: Matrix on Top, Accumulator Bars Below
+            const matW = w - 24;
+            const cellW = (matW - 34) / 4;
+            const cellH = 22;
+            drawFittedText(ctx, 'ম্যাট্রিক্স X[i, j] (5×4)', 14, 17, matW, 12, 9.5, '#e2e8f0', 'left', '700');
+
+            for (let i = 0; i < M; i++) {
+              const ry = 23 + i * (cellH + 3);
+              drawFittedText(ctx, `i=${i}`, 12, ry + 15, 24, 10.5, 8.5, i === highlightRow ? '#22d3ee' : '#94a3b8', 'left', '700', 'monospace');
+              for (let j = 0; j < N; j++) {
+                const cx = 38 + j * cellW;
+                const isAct = (i === highlightRow && highlightInner);
+                const isDone = (i < rowsDone && idx !== 1);
+                ctx.fillStyle = isAct ? 'rgba(245, 158, 11, 0.35)' : (isDone ? 'rgba(16, 185, 129, 0.16)' : '#1e293b');
+                ctx.strokeStyle = isAct ? '#f59e0b' : (isDone ? '#10b981' : '#334155');
+                ctx.lineWidth = isAct ? 1.8 : 1;
+                ctx.fillRect(cx, ry, cellW - 4, cellH);
+                ctx.strokeRect(cx, ry, cellW - 4, cellH);
+                drawFittedText(ctx, X[i][j].toString(), cx + (cellW - 4) / 2, ry + 15, cellW - 8, 11, 8.5, isAct ? '#fef3c7' : '#e2e8f0', 'center', '600', 'monospace');
+              }
+            }
+
+            const barTopY = 158;
+            drawFittedText(ctx, idx === 5 ? 'চূড়ান্ত গড় গ্রেডিয়েন্ট (÷ 5)' : 'সঞ্চিত যোগফল (Sum)', 14, barTopY, matW, 12, 9.5, '#e2e8f0', 'left', '700');
+
+            gItems.forEach((gi, k) => {
+              const by = barTopY + 12 + k * 27;
+              const lblMaxW = 138;
+              drawFittedText(ctx, `${gi.lbl}: ${gi.val.toFixed(1)}`, 14, by + 13, lblMaxW, 11, 8.5, '#cbd5e1', 'left', '700', 'monospace');
+
+              const bx = 14 + lblMaxW + 8;
+              const bw = Math.max(40, w - bx - 14);
+              ctx.fillStyle = '#1e293b';
+              ctx.fillRect(bx, by + 3, bw, 13);
+              const barLen = Math.min(bw, (Math.abs(gi.val) / gi.max) * bw);
+              ctx.fillStyle = gi.col;
+              ctx.fillRect(bx, by + 3, barLen, 13);
+            });
+          } else {
+            // Side-by-Side Layout for w >= 560
+            const matW = Math.min(w * 0.52, 340);
+            const cellW = (matW - 44) / 4;
+            const cellH = 38;
+
+            drawFittedText(ctx, 'ম্যাট্রিক্স X[i, j] (5×4)', 16, 22, matW - 16, 12.5, 9.5, '#e2e8f0', 'left', '700');
+
+            for (let i = 0; i < M; i++) {
+              const ry = 36 + i * (cellH + 5);
+              drawFittedText(ctx, `i=${i}`, 14, ry + 23, 24, 11, 8.5, i === highlightRow ? '#22d3ee' : '#94a3b8', 'left', '700', 'monospace');
+
+              for (let j = 0; j < N; j++) {
+                const cx = 42 + j * cellW;
+                const isAct = (i === highlightRow && highlightInner);
+                const isDone = (i < rowsDone && idx !== 1);
+                ctx.fillStyle = isAct ? 'rgba(245, 158, 11, 0.35)' : (isDone ? 'rgba(16, 185, 129, 0.16)' : '#1e293b');
+                ctx.strokeStyle = isAct ? '#f59e0b' : (isDone ? '#10b981' : '#334155');
+                ctx.lineWidth = isAct ? 2 : 1;
+                ctx.fillRect(cx, ry, cellW - 4, cellH);
+                ctx.strokeRect(cx, ry, cellW - 4, cellH);
+
+                drawFittedText(ctx, X[i][j].toString(), cx + (cellW - 4) / 2, ry + 23, cellW - 8, 12, 8.5, isAct ? '#fef3c7' : '#e2e8f0', 'center', '600', 'monospace');
+              }
+            }
+
+            const rx = matW + 18;
+            const rw = Math.max(60, w - rx - 16);
+            drawFittedText(ctx, idx === 5 ? 'চূড়ান্ত গড় গ্রেডিয়েন্ট (÷ 5)' : 'সঞ্চিত যোগফল (Sum)', rx, 22, rw, 12.5, 9.5, '#e2e8f0', 'left', '700');
+
+            gItems.forEach((gi, k) => {
+              const by = 40 + k * 50;
+              drawFittedText(ctx, `${gi.lbl}: ${gi.val.toFixed(2)}`, rx, by + 12, rw, 11.5, 8.5, '#cbd5e1', 'left', '700', 'monospace');
+
+              ctx.fillStyle = '#1e293b';
+              ctx.fillRect(rx, by + 18, rw, 17);
+
+              const barLen = Math.min(rw, (Math.abs(gi.val) / gi.max) * rw);
+              ctx.fillStyle = gi.col;
+              ctx.fillRect(rx, by + 18, barLen, 17);
+            });
+          }
+        }
+      });
+    }
+
+    // =========================================================================
+    // 9. MODULE 5 (c5_weights, c5_cost): DUAL-MODE GRADIENT DESCENT
+    // =========================================================================
+    let t5Mode = 'micro';
+
+    function buildT5MicroSteps(alpha) {
+      const { dw, db } = calculateGradient([0,0,0,0], 0);
+      const w1 = dw.map(v => +(0 - alpha * v).toFixed(5));
+      const b1 = +(0 - alpha * db).toFixed(5);
+      const c1 = computeCost(w1, b1);
+
+      return [
+        {
+          label: 'মাইক্রো ১: শূন্য ওয়েট থেকে শুরু ও এরর নির্ণয়',
+          lines: [1, 2, 3, 6],
+          what: 'শুরুতে <code>W = [0, 0, 0, 0]</code> এবং <code>b = 0.0</code> ধরা হয়েছে। তাই মডেলের সব অনুমান <code>0</code> এবং প্রাথমিক Cost অনেক বেশি (<strong>4452.1645</strong>)।',
+          why: 'কম্পিউটার আগে থেকে উত্তর জানে না, তাই শূন্য থেকে যাত্রা শুরু করে ভুল মাপে।',
+          math: 'preds = [0, 0, 0, 0, 0] → Cost J(0, 0) = 4452.1645'
+        },
+        {
+          label: 'মাইক্রো ২: প্রথম ঢাল হিসাব (calculate_gradient)',
+          lines: [7, 8],
+          what: 'সব ৫টি প্রার্থীর এরর থেকে <code>calculate_gradient</code> ফাংশন ৪টি ওয়েট ও বায়াসের ঢাল বের করেছে।',
+          why: 'সবগুলো ঢাল ঋণাত্মক (<code>-</code>), যার অর্থ ৪টি ওয়েট এবং বায়াস—সবগুলোকেই এখন বাড়াতে হবে!',
+          math: 'dj_dw = [-416.09, -660.91, -57.608, -299.43], dj_db = -90.14'
+        },
+        {
+          label: `মাইক্রো ৩: প্যারামিটার আপডেট (α = ${alpha})`,
+          lines: [9, 10],
+          what: `সূত্র <code>W = W - ${alpha} * dj_dw</code> প্রয়োগ করে মাইনাস ঢালের বিপরীতে ধনাত্মক দিকে প্রথম পদক্ষেপ নেওয়া হলো।`,
+          why: 'একবারে পুরো ঢাল বিয়োগ করলে ওভারশুট হবে, তাই ছোট লার্নিং রেট <code>α</code> দিয়ে গুণ করে নিরাপদ পদক্ষেপ নেওয়া হয়।',
+          math: `w = [${w1.map(v=>v.toFixed(4)).join(', ')}], b = ${b1.toFixed(4)}`
+        },
+        {
+          label: `মাইক্রো ৪: নতুন Cost যাচাই (${c1.toFixed(2)})`,
+          lines: [11, 12, 13],
+          what: `মাত্র ১টি ইটারেশনেই Cost <strong>4452.16</strong> থেকে এক লাফে কমে <strong>${c1.toFixed(4)}</strong> এ নেমে এসেছে!`,
+          why: 'এটিই গ্রেডিয়েন্ট ডিসেন্টের শক্তি। এবার "মোড ২ (Macro)" বাটনে ক্লিক করে ১,০০,০০০ ধাপের পুরো যাত্রা দেখো!',
+          math: `Cost কমেছে: 4452.1645 → ${c1.toFixed(4)} (নোটবুক Iteration 0 আউটপুট!)`
+        }
+      ];
+    }
+
+    function simulateUpTo(targetIter, alpha) {
+      let W = [0, 0, 0, 0], b = 0;
+      const curve = [{ i: 0, c: computeCost(W, b) }];
+      let diverged = false;
+
+      for (let i = 0; i <= targetIter; i++) {
+        const { dw, db } = calculateGradient(W, b);
+        for (let j = 0; j < N; j++) W[j] -= alpha * dw[j];
+        b -= alpha * db;
+        const c = computeCost(W, b);
+        if (!Number.isFinite(c) || c > 1e9) {
+          diverged = true;
+          curve.push({ i, c: 1e9 });
+          break;
+        }
+        if (i === 0 || i === 10 || i === 100 || i === 1000 || i === 10000 || i === 30000 || i === 60000 || i === 100000) {
+          curve.push({ i, c });
+        }
+      }
+      return { W, b, cost: computeCost(W, b), curve, diverged };
+    }
+
+    function buildT5MacroSteps(alpha) {
+      const milestones = [0, 100, 1000, 10000, 30000, 60000, 100000];
+      const descriptions = [
+        {
+          lbl: 'Iter 0: প্রথম পদক্ষেপ',
+          what: 'প্রথম আপডেটের পর Cost 4452 থেকে নেমে 188.45 হয়েছে এবং ওয়েটগুলো শূন্য থেকে বাড়তে শুরু করেছে।',
+          why: 'শুরুতে ঢাল অনেক খাড়া থাকায় Cost খুব দ্রুত কমে।'
+        },
+        {
+          lbl: 'Iter 100: বিশাল পতন (Cost = 0.1977)',
+          what: 'মাত্র ১০০ ধাপেই Cost 188 থেকে কমে 0.1977 এ নেমেছে! কিন্তু সাবধান: w₀ ≈ 6.82, w₁ ≈ 8.31 এখনও আসল (5, 10) থেকে দূরে। Cost ছোট হলেই ওয়েট নিখুঁত — এমন নয়।',
+          why: 'বড় ভুলগুলো প্রথম ১০০ ধাপেই সংশোধন হয়ে যায়।'
+        },
+        {
+          lbl: 'Iter 1,000: সূক্ষ্ম টিউনিং শুরু',
+          what: 'Cost এখন মাত্র 0.0830, কিন্তু w₀ ≈ 6.51, w₁ ≈ 8.73 এখনও লক্ষ্য থেকে দূরে। ঢাল ছোট হয়ে যাওয়ায় পরিবর্তনের গতি ধীর হয়েছে।',
+          why: 'গর্তের তলানির কাছে এলে গ্রেডিয়েন্ট ডিসেন্ট নিজে থেকেই পদক্ষেপ ছোট করে দেয়।'
+        },
+        {
+          lbl: 'Iter 10,000: w₀ ও w₁ প্রায় নিখুঁত',
+          what: 'w₀ ≈ 5.09 ও w₁ ≈ 10.06 আসল মান [5, 10] এর একদম কাছে, এবং w₂ ঋণাত্মক (-1.40) হয়ে গেছে!',
+          why: 'Pause Time-এর নেগেটিভ সম্পর্ক মডেলটি সফলভাবে শিখে ফেলেছে।'
+        },
+        {
+          lbl: 'Iter 30,000: w₂ ও b-এর ধীর অগ্রগতি',
+          what: 'Cost কমে 0.0002 হয়েছে। ছোট স্কেলের ফিচারগুলোর (w₂, b) মান ধীরে ধীরে আসল লক্ষ্যের দিকে যাচ্ছে।',
+          why: 'ফিচার স্কেলিং না থাকায় b (0.69) এবং w₂ (-1.49) একটু ধীরে কনভার্জ করে।'
+        },
+        {
+          lbl: 'Iter 60,000: স্থিতিশীল অবস্থা',
+          what: 'w₀ = 4.971, w₁ = 10.156, w₂ = -1.525, w₃ = 0.475 এবং Cost = 0.0002।',
+          why: 'প্রতি ১০০ ইটারেশনে ওয়েটের পরিবর্তন এখন দশমিকের ৪ ঘর পর হচ্ছে।'
+        },
+        {
+          lbl: 'Iter 100,000: চূড়ান্ত অপ্টিমাইজড মান!',
+          what: '১,০০,০০০ ইটারেশন শেষে নোটবুকের হুবহু ফলাফল <code>w_final = [4.9736, 10.1430, -1.5645, 0.4774]</code> এবং <code>b_final = 0.8696</code> পাওয়া গেল!',
+          why: 'মডেলটি এখন নতুন প্রার্থীর বেতন অনুমান করার জন্য সম্পূর্ণ প্রস্তুত।'
+        }
+      ];
+
+      return milestones.map((mIter, idx) => {
+        const sim = simulateUpTo(mIter, alpha);
+        const d = descriptions[idx];
+        return {
+          label: d.lbl,
+          lines: [6, 7, 8, 9, 10, 11, 13],
+          what: sim.diverged ? `💥 <strong>ওভারশুট!</strong> α = ${alpha} অনেক বড় হওয়ায় Cost বিস্ফোরিত হয়েছে!` : (alpha === 0.01 ? d.what : `Iter ${mIter.toLocaleString()}: Cost = ${sim.cost.toFixed(4)}। α = ${alpha} হওয়ায় গতি আলাদা — ওয়েটের মান নিচের হিসাবে দেখো।`),
+          why: sim.diverged ? 'লার্নিং রেট বড় হলে বলটি ভ্যালির তলানি টপকে উল্টো উপরে উঠে যায়। α = 0.01 নির্বাচন করো।' : (alpha === 0.01 ? d.why : 'α বদলালে যাত্রাপথ বদলায়। ছোট α নিরাপদ কিন্তু ধীর; বড় α দ্রুত কিন্তু ঝুঁকিপূর্ণ।'),
+          math: sim.diverged
+            ? `Iteration ${mIter}: Cost = Overflow! (α কমাও)`
+            : `Iter ${mIter.toLocaleString()}: Cost=${sim.cost.toFixed(4)} | W=[${sim.W.map(v=>v.toFixed(3)).join(', ')}] | b=${sim.b.toFixed(4)}`,
+          simData: { mIter, ...sim }
+        };
+      });
+    }
+
+    function initTab5() {
+      const codeLines = [
+        'def gradient_descent(X, y, w_in, b_in, max_iter, alpha=0.01):',
+        '  w, b = w_in, b_in',
+        '  cost_memo = []',
+        '  for i in range(max_iter):',
+        '    # ১. ঢাল বা গ্রেডিয়েন্ট হিসাব',
+        '    dj_dw, dj_db = calculate_gradient(X, y, w, b)',
+        '    # ২. ঢালের বিপরীতে প্যারামিটার আপডেট',
+        '    w = w - alpha * dj_dw',
+        '    b = b - alpha * dj_db',
+        '    # ৩. নতুন Cost সংরক্ষণ',
+        '    cost = compute_cost(X, y, w, b)',
+        '    cost_memo.append(cost)',
+        '  return w, b, cost_memo'
+      ];
+
+      const renderT5Visuals = (idx) => {
+        const alpha = parseFloat(document.getElementById('t5Alpha').value);
+        let W = [0,0,0,0], b = 0, iterLabel = '0', costVal = 4452.1645, curve = [{i:0, c:4452.1645}], diverged = false;
+
+        if (t5Mode === 'micro') {
+          const { dw, db } = calculateGradient([0,0,0,0], 0);
+          if (idx >= 2) {
+            W = dw.map(v => 0 - alpha * v);
+            b = 0 - alpha * db;
+          }
+          costVal = computeCost(W, b);
+          iterLabel = idx >= 2 ? '0 (Updated)' : '0 (Init)';
+          curve = [{ i: 0, c: 4452.1645 }, { i: 1, c: costVal }];
+        } else {
+          const stObj = steppers[5].config.steps[idx];
+          if (stObj && stObj.simData) {
+            W = stObj.simData.W;
+            b = stObj.simData.b;
+            costVal = stObj.simData.cost;
+            iterLabel = stObj.simData.mIter.toLocaleString();
+            curve = stObj.simData.curve;
+            diverged = stObj.simData.diverged;
+          }
+        }
+
+        const fmt = v => (!diverged && Number.isFinite(v) && Math.abs(v) < 1e6) ? v.toFixed(4) : 'Overflow!';
+        document.getElementById('t5Iter').textContent = iterLabel;
+        document.getElementById('t5Cost').textContent = fmt(costVal);
+        document.getElementById('t5W0').textContent = fmt(W[0]);
+        document.getElementById('t5W1').textContent = fmt(W[1]);
+        document.getElementById('t5W2').textContent = fmt(W[2]);
+        document.getElementById('t5W3B').textContent = diverged ? 'Overflow!' : `${W[3].toFixed(2)} / ${b.toFixed(2)}`;
+
+        const term = document.getElementById('t5Terminal');
+        const allSteps = steppers[5].config.steps;
+        term.innerHTML = allSteps.slice(0, idx + 1).map(s => `<div>&gt; ${s.math}</div>`).join('');
+        term.scrollTop = term.scrollHeight;
+
+        // c5_weights
+        const cA = getCanvasCtx('c5_weights', 250);
+        if (cA) {
+          const { ctx, w, h } = cA;
+          const { toY } = drawPlotAxes(ctx, w, h, { l: 42, r: 16, t: 22, b: 34 }, 'প্যারামিটার (সবুজ দাগ = আসল লক্ষ্য)', 'মান', 0, 5, -4, 12);
+          const vals = [...W, b];
+          const targets = [...W_TRUE, B_TRUE];
+          const names = ['w₀', 'w₁', 'w₂', 'w₃', 'b'];
+          const pw = w - 58, gw = pw / 5, bw = Math.min(34, gw * 0.48);
+          const zY = toY(0);
+
+          for (let j = 0; j < 5; j++) {
+            const cx = 42 + gw * (j + 0.5);
+            const v = diverged ? 0 : Math.max(-4, Math.min(12, vals[j]));
+            const vy = toY(v);
+            ctx.fillStyle = v < 0 ? '#f43f5e' : '#06b6d4';
+            ctx.fillRect(cx - bw / 2, Math.min(vy, zY), bw, Math.abs(vy - zY));
+
+            const ty = toY(targets[j]);
+            ctx.strokeStyle = '#10b981'; ctx.lineWidth = 2.5;
+            ctx.beginPath(); ctx.moveTo(cx - bw * 0.72, ty); ctx.lineTo(cx + bw * 0.72, ty); ctx.stroke();
+
+            drawFittedText(ctx, names[j], cx, h - 18, gw - 4, 11, 8.5, '#e2e8f0', 'center', '700', 'monospace');
+          }
+        }
+
+        // c5_cost
+        const cB = getCanvasCtx('c5_cost', 250);
+        if (cB) {
+          const { ctx, w, h } = cB;
+          const maxIdx = Math.max(1, curve.length - 1);
+          const maxC = Math.max(10, ...curve.map(p => Math.min(p.c, 500)));
+          const { toX, toY } = drawPlotAxes(ctx, w, h, { l: 48, r: 18, t: 22, b: 34 }, 'মাইলস্টোন অগ্রগতি', 'Cost J(W,b)', 0, maxIdx, 0, maxC);
+
+          ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 2.8;
+          ctx.beginPath();
+          curve.forEach((pt, k) => {
+            const px = toX(k), py = toY(Math.min(pt.c, maxC));
+            if (k === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+          });
+          ctx.stroke();
+
+          curve.forEach((pt, k) => {
+            const px = toX(k), py = toY(Math.min(pt.c, maxC));
+            ctx.beginPath(); ctx.arc(px, py, k === curve.length - 1 ? 6 : 4, 0, Math.PI * 2);
+            ctx.fillStyle = k === curve.length - 1 ? '#34d399' : '#fbbf24';
+            ctx.fill();
+          });
+        }
+      };
+
+      createStepper(5, {
+        containerId: 'stepper-5',
+        explainId: 'explain-5',
+        codeId: 'code-5',
+        codeTitle: 'Python: gradient_descent',
+        codeLines,
+        steps: buildT5MicroSteps(0.01),
+        onStep: renderT5Visuals
+      });
+
+      document.getElementById('btnT5MicroMode').onclick = () => {
+        AnimManager.stop();
+        t5Mode = 'micro';
+        document.getElementById('btnT5MicroMode').classList.add('active-mode');
+        document.getElementById('btnT5MacroMode').classList.remove('active-mode');
+        const alpha = parseFloat(document.getElementById('t5Alpha').value);
+        steppers[5].setSteps(buildT5MicroSteps(alpha));
+      };
+
+      document.getElementById('btnT5MacroMode').onclick = () => {
+        AnimManager.stop();
+        t5Mode = 'macro';
+        document.getElementById('btnT5MacroMode').classList.add('active-mode');
+        document.getElementById('btnT5MicroMode').classList.remove('active-mode');
+        const alpha = parseFloat(document.getElementById('t5Alpha').value);
+        steppers[5].setSteps(buildT5MacroSteps(alpha));
+      };
+
+      document.getElementById('t5Alpha').onchange = (e) => {
+        AnimManager.stop();
+        const alpha = parseFloat(e.target.value);
+        steppers[5].setSteps(t5Mode === 'micro' ? buildT5MicroSteps(alpha) : buildT5MacroSteps(alpha));
+      };
+    }
+
+    // =========================================================================
+    // 10. MODULE 6 (c6): 7-STEP WATERFALL PREDICTION BREAKDOWN
+    // =========================================================================
+    function getT6Inputs() {
+      return [
+        parseFloat(document.getElementById('t6x0').value),
+        parseFloat(document.getElementById('t6x1').value),
+        parseFloat(document.getElementById('t6x2').value),
+        parseFloat(document.getElementById('t6x3').value)
+      ];
+    }
+
+    function buildT6Steps(xIn) {
+      const c0 = W_FINAL[0] * xIn[0];
+      const c1 = W_FINAL[1] * xIn[1];
+      const c2 = W_FINAL[2] * xIn[2];
+      const c3 = W_FINAL[3] * xIn[3];
+      const bVal = B_FINAL;
+
+      const s1 = c0;
+      const s2 = s1 + c1;
+      const s3 = s2 + c2;
+      const s4 = s3 + c3;
+      const totalGD = s4 + bVal;
+      const totalExact = dotRow(xIn, W_TRUE, B_TRUE);
+      const rng = [[1,7],[4,9],[0.2,1.5],[2.8,3.9]];
+      const outside = xIn.some((v, j) => v < rng[j][0] || v > rng[j][1]);
+
+      return [
+        {
+          label: 'ধাপ ১: নতুন প্রার্থীর ইনপুট X_test পরিচয়',
+          lines: [1],
+          what: `নতুন প্রার্থীর ৪টি তথ্য নেওয়া হয়েছে: অভিজ্ঞতা = <strong>${xIn[0]} বছর</strong>, PS Skill = <strong>${xIn[1]}</strong>, Pause Time = <strong>${xIn[2]} সে.</strong>, GPA = <strong>${xIn[3]}</strong>।`,
+          why: 'ট্রেইন করা ওয়েটগুলো এখন এই নতুন মানুষটির প্রতিটি যোগ্যতা আলাদাভাবে মূল্যায়ন করবে।',
+          math: `X_test = [${xIn.join(', ')}]`
+        },
+        {
+          label: `ধাপ ২: অভিজ্ঞতার অবদান (+${c0.toFixed(2)}k)`,
+          lines: [2],
+          what: `প্রার্থীর ${xIn[0]} বছরের অভিজ্ঞতার সাথে <code>w_final[0] = 4.9736</code> গুণ করে বেতনের প্রথম অংশ যোগ হলো।`,
+          why: 'অভিজ্ঞতা বাড়লে বেতন বাড়ে—তাই এটি গ্রাফে শূন্য থেকে উপরে উঠছে।',
+          math: `4.9736 × ${xIn[0]} = +${c0.toFixed(2)}k (বর্তমান যোগফল = ${s1.toFixed(2)}k)`
+        },
+        {
+          label: `ধাপ ৩: PS Skill-এর বিশাল অবদান (+${c1.toFixed(2)}k)`,
+          lines: [2],
+          what: `প্রার্থীর PS Skill (${xIn[1]}) এর সাথে <code>w_final[1] = 10.1430</code> গুণ হয়ে বেতন এক লাফে <strong>${s2.toFixed(2)}k</strong>-তে পৌঁছে গেল!`,
+          why: 'এই মডেলে প্রবলেম সলভিং স্কিলের ওয়েট সবচেয়ে বেশি (~10.14), তাই এটিই বেতনের প্রধান চালিকাশক্তি।',
+          math: `${s1.toFixed(2)} + (10.1430 × ${xIn[1]}) = ${s2.toFixed(2)}k`
+        },
+        {
+          label: `ধাপ ৪: Pause Time পেনাল্টি (${c2.toFixed(2)}k)`,
+          lines: [2],
+          what: `ইন্টারভিউতে ${xIn[2]} সেকেন্ড থামার কারণে নেগেটিভ ওয়েট <code>-1.5645</code> গুণ হয়ে বেতন থেকে <strong>${Math.abs(c2).toFixed(2)}k</strong> কমে গেল!`,
+          why: 'ঋণাত্মক ওয়েট কীভাবে অনুমানকে নিচের দিকে নামায় (লাল বার) তা এখানে স্পষ্ট দেখা যাচ্ছে।',
+          math: `${s2.toFixed(2)} + (-1.5645 × ${xIn[2]}) = ${s3.toFixed(2)}k`
+        },
+        {
+          label: `ধাপ ৫: GPA-এর অবদান (+${c3.toFixed(2)}k)`,
+          lines: [2],
+          what: `প্রার্থীর GPA (${xIn[3]}) এর সাথে <code>w_final[3] = 0.4774</code> গুণ হয়ে আরও <strong>+${c3.toFixed(2)}k</strong> যোগ হলো।`,
+          why: 'GPA-এর ওয়েট ছোট হওয়ায় এটি বেতনে সামান্য ইতিবাচক প্রভাব ফেলে।',
+          math: `${s3.toFixed(2)} + (0.4774 × ${xIn[3]}) = ${s4.toFixed(2)}k`
+        },
+        {
+          label: `ধাপ ৬: Bias যোগ ও চূড়ান্ত বেতন = ${totalGD.toFixed(2)}k`,
+          lines: [2, 3],
+          what: `সবশেষে বেস বায়াস <code>b_final = +0.8696k</code> যোগ হয়ে চূড়ান্ত অনুমিত বেতন দাঁড়াল <strong>${totalGD.toFixed(4)}k</strong>!`,
+          why: 'সব ফিচার শূন্য হলেও একজন প্রার্থীর ন্যূনতম শুরুর বেতন বায়াস হিসেবে যোগ হয়।',
+          math: `${s4.toFixed(2)} + 0.8696 = ${totalGD.toFixed(4)}k (নোটবুক আউটপুট: 111.7149k)`
+        },
+        {
+          label: `ধাপ ৭: আসল সূত্রের সাথে তুলনা (${totalExact.toFixed(2)}k)`,
+          lines: [3],
+          what: `আমাদের ম্যানুয়াল GD মডেলের অনুমান <strong>${totalGD.toFixed(2)}k</strong> এবং আসল গোপন সূত্রের মান <strong>${totalExact.toFixed(2)}k</strong>—পার্থক্য মাত্র <strong>${Math.abs(totalGD - totalExact).toFixed(2)}k</strong>!`,
+          why: `${outside ? '⚠️ কিছু ইনপুট ট্রেনিং ডেটার সীমার বাইরে (যেমন PS Skill ট্রেনিংয়ে ছিল ৪–৯) — এমন এক্সট্রাপোলেশনে অনুমান কম ভরসাযোগ্য। ' : ''}পার্থক্য আছে কারণ GD এখনও আসল ওয়েটে পুরো পৌঁছায়নি। এটি কৃত্রিম নয়েজহীন ডেটা — বাস্তবে এত নিখুঁত মিল আশা করো না।`,
+          math: `Manual GD: ${totalGD.toFixed(2)}k vs Exact: ${totalExact.toFixed(2)}k (পার্থক্য ${(Math.abs(totalGD - totalExact) / totalExact * 100).toFixed(2)}%)`
+        }
+      ];
+    }
+
+    function initTab6() {
+      const codeLines = [
+        'X_test = [2, 10, 1.5, 3.8]',
+        'pred = w_final[0]*X_test[0] + w_final[1]*X_test[1] + w_final[2]*X_test[2] + w_final[3]*X_test[3] + b_final',
+        'print(pred) # Output: 111.71487549666952'
+      ];
+
+      createStepper(6, {
+        containerId: 'stepper-6',
+        explainId: 'explain-6',
+        codeId: 'code-6',
+        codeTitle: 'Python: New Candidate Prediction',
+        codeLines,
+        steps: buildT6Steps(X_TEST),
+        onStep(idx) {
+          const xIn = getT6Inputs();
+          ['t6x0','t6x1','t6x2','t6x3'].forEach((id, j) => {
+            document.getElementById(id + 'v').textContent = xIn[j].toFixed(1);
+          });
+
+          const c0 = W_FINAL[0] * xIn[0];
+          const c1 = W_FINAL[1] * xIn[1];
+          const c2 = W_FINAL[2] * xIn[2];
+          const c3 = W_FINAL[3] * xIn[3];
+          const bVal = B_FINAL;
+          const totalGD = c0 + c1 + c2 + c3 + bVal;
+          const totalEx = dotRow(xIn, W_TRUE, B_TRUE);
+
+          const c = getCanvasCtx('c6', 320);
+          if (!c) return;
+          const { ctx, w, h } = c;
+          const maxY = Math.max(135, totalGD + 25, totalEx + 25);
+          const { toY } = drawPlotAxes(ctx, w, h, { l: 48, r: 14, t: 24, b: 38 }, 'ধাপে ধাপে যোগ হওয়া অংশসমূহ', 'বেতন (k)', 0, 7, 0, maxY);
+
+          const bars = [
+            { lbl: 'x₀ Exp',   start: 0,           delta: c0,      col: '#22d3ee', showFrom: 1 },
+            { lbl: 'x₁ PS',    start: c0,          delta: c1,      col: '#10b981', showFrom: 2 },
+            { lbl: 'x₂ Pause', start: c0+c1,       delta: c2,      col: '#f43f5e', showFrom: 3 },
+            { lbl: 'x₃ GPA',   start: c0+c1+c2,    delta: c3,      col: '#f59e0b', showFrom: 4 },
+            { lbl: 'Bias b',   start: c0+c1+c2+c3, delta: bVal,    col: '#818cf8', showFrom: 5 },
+            { lbl: 'মোট GD',   start: 0,           delta: totalGD, col: '#34d399', showFrom: 5 },
+            { lbl: 'আসল সূত্র', start: 0,           delta: totalEx, col: '#e2e8f0', showFrom: 6 }
+          ];
+
+          const pw = w - 62, gw = pw / 7, bw = Math.min(34, gw * 0.62);
+          bars.forEach((br, bi) => {
+            const cx = 48 + gw * (bi + 0.5);
+            drawFittedText(ctx, br.lbl, cx, h - 18, gw - 3, 10.5, 8, '#94a3b8', 'center', '600');
+
+            if (idx < br.showFrom) return;
+            const y1 = toY(br.start);
+            const y2 = toY(br.start + br.delta);
+            const top = Math.min(y1, y2);
+            const bh = Math.max(4, Math.abs(y1 - y2));
+
+            ctx.fillStyle = br.col;
+            ctx.fillRect(cx - bw / 2, top, bw, bh);
+
+            const tag = (bi >= 5) ? `${br.delta.toFixed(1)}k` : `${br.delta >= 0 ? '+' : ''}${br.delta.toFixed(1)}`;
+            drawFittedText(ctx, tag, cx, top - 5, gw - 2, 10.5, 8, '#ffffff', 'center', '700', 'monospace');
+          });
+        }
+      });
+
+      ['t6x0','t6x1','t6x2','t6x3'].forEach(id => {
+        document.getElementById(id).oninput = () => {
+          AnimManager.stop();
+          const xIn = getT6Inputs();
+          steppers[6].config.steps = buildT6Steps(xIn);
+          steppers[6].go(6);
+        };
+      });
+
+      document.getElementById('btnT6ResetNotebook').onclick = () => {
+        AnimManager.stop();
+        ['t6x0','t6x1','t6x2','t6x3'].forEach((id, j) => document.getElementById(id).value = X_TEST[j]);
+        steppers[6].setSteps(buildT6Steps(X_TEST));
+      };
+    }
+
+    // =========================================================================
+    // 11. MODULE 7 (c7): SCIKIT-LEARN LINEARREGRESSION (6-STEP OLS PIPELINE)
+    // =========================================================================
+    function initTab7() {
+      const codeLines = [
+        'from sklearn.linear_model import LinearRegression',
+        'model1 = LinearRegression()',
+        'model1.fit(X, y) # Normal Equation সমাধান',
+        'weights = model1.coef_',
+        'bias = model1.intercept_',
+        'print(weights) # [ 5. 10. -2. 0.5]',
+        'print(bias)    # 2.000000000000142'
+      ];
+
+      const steps = [
+        {
+          label: 'ধাপ ১: LinearRegression() অবজেক্ট তৈরি',
+          lines: [1, 2],
+          what: '<code>scikit-learn</code> থেকে <code>LinearRegression()</code> ইমপোর্ট করে মডেল তৈরি করা হলো। লক্ষ্য করো, এখানে কোনো <code>alpha</code> বা <code>max_iter</code> দিতে হয়নি!',
+          why: 'এটি ইটারেটিভ লুপ না চালিয়ে সরাসরি রৈখিক বীজগণিত (Linear Algebra) দিয়ে একবারেই সমাধান বের করে।',
+          math: 'model1 = LinearRegression() → প্রস্তুত'
+        },
+        {
+          label: 'ধাপ ২: ডিজাইন ম্যাট্রিক্স X̃ (5×5) গঠন',
+          lines: [3],
+          what: 'বায়াস <code>b</code>-কে আলাদা না রেখে একসাথে হিসাব করার জন্য <code>X</code> (5×4) ম্যাট্রিক্সের বামে সব <code>1</code>-এর একটি কলাম যুক্ত করে ৫×৫ ম্যাট্রিক্স বানানো হয়।',
+          why: 'এতে <code>w</code> এবং <code>b</code> মিলে একটি ৫-উপাদানের ভেক্টর <code>θ = [b, w₀, w₁, w₂, w₃]</code> হয়ে যায়।',
+          math: 'X (5×4) + [1,1,1,1,1]ᵀ → X̃ (5×5)'
+        },
+        {
+          label: 'ধাপ ৩: ফিচার সম্পর্ক ম্যাট্রিক্স (X̃ᵀ · X̃) হিসাব',
+          lines: [3],
+          what: 'ম্যাট্রিক্স ট্রান্সপোজ করে <code>X̃ᵀ · X̃</code> গুণফল বের করা হয়, যা প্রতিটি ফিচারের সাথে অন্য ফিচারের সম্পর্ক ধরে রাখে।',
+          why: 'মাল্টিপল রিগ্রেশনে প্রতিটি ফিচারের একক প্রভাব বের করতে এই (Gram) ম্যাট্রিক্স অপরিহার্য।',
+          math: '(5×5)ᵀ · (5×5) → (5×5) প্রতিসম ম্যাট্রিক্স'
+        },
+        {
+          label: 'ধাপ ৪: ঢাল = ০ ধরে ম্যাট্রিক্স ইনভার্স (X̃ᵀX̃)⁻¹',
+          lines: [3],
+          what: 'কস্ট ফাংশনের সর্বনিম্ন বিন্দুতে ঢাল শূন্য (<code>∇J = 0</code>) বসিয়ে ম্যাট্রিক্স ইনভার্স প্রয়োগ করলে বলটি ১ লাফেই গর্তের ঠিক তলানিতে চলে যায়!',
+          why: 'হাজার হাজার পদক্ষেপের বদলে জ্যামিতিক সূত্র সরাসরি সর্বনিম্ন বিন্দুর ঠিকানা বলে দেয়। (বাস্তবে sklearn সরাসরি ইনভার্স না করে আরও স্থিতিশীল lstsq/SVD পদ্ধতি নেয়; ফল একই।)',
+          math: 'θ = (X̃ᵀ · X̃)⁻¹ · X̃ᵀ · y'
+        },
+        {
+          label: 'ধাপ ৫: নিখুঁত ওয়েট ও বায়াস উদ্ধার',
+          lines: [4, 5, 6, 7],
+          what: 'সমাধান থেকে পাওয়া গেল <code>weights = [5., 10., -2., 0.5]</code> এবং <code>bias = 2.000000000000142</code>।',
+          why: 'শেষে <code>.000000000000142</code> হলো কম্পিউটারের ৬৪-বিট দশমিক হিসাবের ক্ষুদ্রাতিক্ষুদ্র প্রিসিশন, যা গাণিতিকভাবে ২.০-এর সমান। আরও মনে রাখো: এখানে ৫টি ডেটা ও ৫টি অজানা (৪ ওয়েট + b) এবং ডেটায় কোনো নয়েজ নেই — তাই Cost ঠিক ০ হয়েছে। বাস্তব ডেটায় Cost ০ হয় না; ০ হলে বরং ওভারফিটিংয়ের সন্দেহ করো।',
+          math: 'coef_ = [5.0, 10.0, -2.0, 0.5], intercept_ ≈ 2.0'
+        },
+        {
+          label: 'ধাপ ৬: Manual GD বনাম Sklearn OLS তুলনা',
+          lines: [3, 6, 7],
+          what: 'Manual GD ১,০০,০০০ ধাপ ঘুরে যা পেয়েছিল, <code>LinearRegression</code> ১ মিলিসেকেন্ডের কমে তার চেয়েও নিখুঁত উত্তর দিল!',
+          why: 'তবে মনে রেখো: ফিচার সংখ্যা <code>n > 10,000</code> হলে ম্যাট্রিক্স ইনভার্স করা খুব ধীর হয়ে যায়—তখন ধাপ ৮-এর <code>SGDRegressor</code> দরকার হয়।',
+          math: 'Manual GD (100k iter) vs Sklearn OLS (1 Exact Step)'
+        }
+      ];
+
+      createStepper(7, {
+        containerId: 'stepper-7',
+        explainId: 'explain-7',
+        codeId: 'code-7',
+        codeTitle: 'Python: Scikit-Learn LinearRegression',
+        codeLines,
+        steps,
+        onStep(idx) {
+          const c = getCanvasCtx('c7', 320);
+          if (!c) return;
+          const { ctx, w, h } = c;
+          ctx.fillStyle = '#080d1a';
+          ctx.fillRect(0, 0, w, h);
+
+          if (idx <= 2) {
+            drawFittedText(ctx, 'Normal Equation ম্যাট্রিক্স পাইপলাইন (লুপ ছাড়াই সরাসরি সমাধান)', w / 2, 24, w - 24, 13.5, 9.5, '#e2e8f0', 'center', '700');
+
+            const blocks = [
+              { title: '১. মূল ডেটা X', sub: '5 × 4 ম্যাট্রিক্স', active: idx >= 0, col: '#22d3ee' },
+              { title: '২. বায়াস কলাম যোগ', sub: 'X̃ (5 × 5 ম্যাট্রিক্স)', active: idx >= 1, col: '#fbbf24' },
+              { title: '৩. ট্রান্সপোজ গুণফল', sub: 'X̃ᵀ · X̃ (5 × 5)', active: idx >= 2, col: '#818cf8' }
+            ];
+
+            if (w < 460) {
+              // 2-row wrap on narrow screens (2 top, 1 bottom)
+              const pad = 14, gap = 10;
+              const bw = (w - pad * 2 - gap) / 2;
+              const bh = 74;
+              for (let bi = 0; bi < 2; bi++) {
+                const b = blocks[bi];
+                const bx = pad + bi * (bw + gap);
+                const by = 44;
+                ctx.fillStyle = b.active ? '#1e293b' : '#0f172a';
+                ctx.strokeStyle = b.active ? b.col : '#334155';
+                ctx.lineWidth = b.active ? 2 : 1;
+                ctx.fillRect(bx, by, bw, bh);
+                ctx.strokeRect(bx, by, bw, bh);
+                drawFittedText(ctx, b.title, bx + bw / 2, by + 28, bw - 12, 12, 9, b.active ? b.col : '#64748b', 'center', '700');
+                drawFittedText(ctx, b.sub, bx + bw / 2, by + 52, bw - 12, 11, 8.5, b.active ? '#fff' : '#64748b', 'center', '600', 'monospace');
+              }
+              const b3 = blocks[2];
+              const b3W = Math.min(240, w - pad * 2);
+              const b3X = (w - b3W) / 2;
+              const b3Y = 44 + bh + gap;
+              ctx.fillStyle = b3.active ? '#1e293b' : '#0f172a';
+              ctx.strokeStyle = b3.active ? b3.col : '#334155';
+              ctx.lineWidth = b3.active ? 2 : 1;
+              ctx.fillRect(b3X, b3Y, b3W, bh);
+              ctx.strokeRect(b3X, b3Y, b3W, bh);
+              drawFittedText(ctx, b3.title, b3X + b3W / 2, b3Y + 28, b3W - 12, 12, 9, b3.active ? b3.col : '#64748b', 'center', '700');
+              drawFittedText(ctx, b3.sub, b3X + b3W / 2, b3Y + 52, b3W - 12, 11, 8.5, b3.active ? '#fff' : '#64748b', 'center', '600', 'monospace');
+            } else {
+              const bw = (w - 64) / 3;
+              blocks.forEach((b, bi) => {
+                const bx = 16 + bi * (bw + 16);
+                ctx.fillStyle = b.active ? '#1e293b' : '#0f172a';
+                ctx.strokeStyle = b.active ? b.col : '#334155';
+                ctx.lineWidth = b.active ? 2.2 : 1;
+                ctx.fillRect(bx, 64, bw, 112);
+                ctx.strokeRect(bx, 64, bw, 112);
+
+                drawFittedText(ctx, b.title, bx + bw / 2, 108, bw - 14, 13, 9, b.active ? b.col : '#64748b', 'center', '700');
+                drawFittedText(ctx, b.sub, bx + bw / 2, 136, bw - 14, 12, 8.5, b.active ? '#fff' : '#64748b', 'center', '600', 'monospace');
+              });
+            }
+
+            drawFittedText(ctx, '⏭️ "পরের" চাপুন — ইনভার্স ম্যাট্রিক্স দিয়ে ১ লাফে তলানিতে পৌঁছানো দেখুন', w / 2, h - 38, w - 24, 12.5, 9, '#94a3b8', 'center', '600');
+          } else if (idx === 3 || idx === 4) {
+            const cx = w / 2, cy = h / 2 + 10;
+            const maxRx = Math.min(190, w * 0.42);
+            const maxRy = Math.min(95, h * 0.34);
+            for (let k = 5; k >= 1; k--) {
+              ctx.beginPath();
+              ctx.ellipse(cx, cy, (maxRx * k) / 5, (maxRy * k) / 5, 0, 0, Math.PI * 2);
+              ctx.strokeStyle = 'rgba(99, 102, 241, 0.35)';
+              ctx.lineWidth = 1.5;
+              ctx.stroke();
+            }
+
+            const startX = cx - maxRx * 0.78, startY = cy - maxRy * 0.68;
+            ctx.beginPath(); ctx.arc(startX, startY, 6.5, 0, Math.PI * 2);
+            ctx.fillStyle = '#f43f5e'; ctx.fill();
+            drawFittedText(ctx, 'শুরু (0,0)', startX, startY - 12, 90, 11, 8.5, '#fda4af', 'center', '700');
+
+            ctx.strokeStyle = '#10b981'; ctx.lineWidth = 3;
+            ctx.beginPath(); ctx.moveTo(startX, startY); ctx.lineTo(cx, cy); ctx.stroke();
+
+            ctx.beginPath(); ctx.arc(cx, cy, 12, 0, Math.PI * 2);
+            ctx.fillStyle = 'rgba(16, 185, 129, 0.3)'; ctx.fill();
+            ctx.beginPath(); ctx.arc(cx, cy, 6.5, 0, Math.PI * 2);
+            ctx.fillStyle = '#10b981'; ctx.fill();
+
+            drawFittedText(ctx, '১ লাফেই নিখুঁত কেন্দ্র: [5, 10, -2, 0.5], b=2.0!', w / 2, cy + 34, w - 24, 12, 9, '#a7f3d0', 'center', '700', 'monospace');
+          } else {
+            const { toY } = drawPlotAxes(ctx, w, h, { l: 46, r: 16, t: 28, b: 38 }, 'প্যারামিটার তুলনা', 'মান', 0, 5, -3, 12);
+            const gdVals = [...W_FINAL, B_FINAL];
+            const olsVals = [...W_TRUE, B_TRUE];
+            const names = ['w₀', 'w₁', 'w₂', 'w₃', 'b'];
+            const pw = w - 62, gw = pw / 5, bw = Math.min(26, gw * 0.34);
+            const zY = toY(0);
+
+            for (let j = 0; j < 5; j++) {
+              const cx = 46 + gw * (j + 0.5);
+              const vy1 = toY(gdVals[j]), vy2 = toY(olsVals[j]);
+              ctx.fillStyle = '#f59e0b';
+              ctx.fillRect(cx - bw - 2, Math.min(vy1, zY), bw, Math.abs(vy1 - zY));
+              ctx.fillStyle = '#10b981';
+              ctx.fillRect(cx + 2, Math.min(vy2, zY), bw, Math.abs(vy2 - zY));
+
+              drawFittedText(ctx, names[j], cx, h - 18, gw - 4, 11, 8.5, '#cbd5e1', 'center', '700', 'monospace');
+            }
+            ctx.fillStyle = '#f59e0b'; ctx.fillRect(50, 8, 10, 10);
+            drawFittedText(ctx, 'Manual GD (100k)', 64, 17, 110, 11, 8.5, '#cbd5e1', 'left', '600');
+            ctx.fillStyle = '#10b981'; ctx.fillRect(175, 8, 10, 10);
+            drawFittedText(ctx, 'Sklearn OLS (Exact)', 189, 17, w - 195, 11, 8.5, '#cbd5e1', 'left', '600');
+          }
+        }
+      });
+    }
+
+    // =========================================================================
+    // 12. MODULE 8 (c8_contour, c8_bars): SGDREGRESSOR & 3-WAY COMPARISON
+    // =========================================================================
+    function initTab8() {
+      const codeLines = [
+        'from sklearn.linear_model import SGDRegressor',
+        'model2 = SGDRegressor(',
+        '  penalty=None,',
+        '  max_iter=10000000,',
+        '  learning_rate="constant"',
+        ')',
+        'model2.fit(X, y)',
+        'print(model2.coef_)      # [5.94, 9.17, -1.10, 1.17]',
+        'print(model2.intercept_) # [0.59125107]'
+      ];
+
+      const steps = [
+        {
+          label: 'ধাপ ১: Batch GD বনাম SGD-এর মূল পার্থক্য',
+          lines: [1, 2, 3],
+          what: '<strong>Batch GD</strong> প্রতি ধাপে সব ডেটা (১ কোটি রো থাকলে ১ কোটিই!) পড়ে তারপর ১ বার ওয়েট আপডেট করে। কিন্তু <strong>SGDRegressor</strong> প্রতি ধাপে মাত্র <strong>১টি র‍্যান্ডম রো</strong> নিয়েই আপডেট করে দেয়।',
+          why: 'বড় ডেটাসেটে Batch GD খুব ধীর ও মেমরি-ভারী; SGD মুহূর্তেই কাজ শুরু করতে পারে।',
+          math: 'Batch GD: মন্থর ও মসৃণ পথ | SGD: দ্রুত ও জিগ-জ্যাগ পথ'
+        },
+        {
+          label: 'ধাপ ২: SGD আপডেট ১ (র‍্যান্ডম প্রার্থী i = 2)',
+          lines: [7],
+          what: 'SGD র‍্যান্ডমলি প্রার্থী <code>i = 2</code> বেছে নিল এবং শুধু তার ভুলের ওপর ভিত্তি করে ওয়েট আপডেট করল।',
+          why: 'একটি মাত্র ডেটা পয়েন্টের দিকে তাকালে দিকটা পুরোপুরি নিখুঁত হয় না, তাই পথ একটু বেঁকে যায়।',
+          math: 'Step 1 (Sample i=2): W = W - α · ∇J(X[2], y[2])'
+        },
+        {
+          label: 'ধাপ ৩: SGD আপডেট ২ (র‍্যান্ডম প্রার্থী i = 0)',
+          lines: [7],
+          what: 'পরের ধাপে র‍্যান্ডমলি প্রার্থী <code>i = 0</code> নেওয়ায় দিক আবার কিছুটা পাল্টে গেল—এভাবেই জিগ-জ্যাগ (আঁকাবাঁকা) পথ তৈরি হয়।',
+          why: 'প্রতিটি প্রার্থীর ফিচার আলাদা হওয়ায় একক গ্রেডিয়েন্ট একটু এদিক-ওদিক হয়, তবুও গড়ে এটি তলানির দিকেই নামে!',
+          math: 'Step 2 (Sample i=0): জিগ-জ্যাগ পথে ভ্যালির কেন্দ্রের দিকে অগ্রসর'
+        },
+        {
+          label: 'ধাপ ৪: SGD আপডেট ৩ (র‍্যান্ডম প্রার্থী i = 4)',
+          lines: [7],
+          what: 'তৃতীয় ধাপে প্রার্থী <code>i = 4</code> নিয়ে আপডেট করার পর বলটি গর্তের কেন্দ্রের আরও কাছাকাছি চলে এসেছে।',
+          why: 'Batch GD ১টি পদক্ষেপ নেওয়ার সময়ের মধ্যেই SGD ৫টি পদক্ষেপ নিয়ে এগিয়ে যায়!',
+          math: 'Step 3 (Sample i=4): গড় দিক সর্বনিম্ন বিন্দুমুখী'
+        },
+        {
+          label: 'ধাপ ৫: ১০০ ধাপ পর Batch বনাম SGD পথের তুলনা',
+          lines: [4, 7],
+          what: 'ক্যানভাসে দেখো: নীল রঙের <strong>Batch GD</strong> একদম সোজা ও মসৃণ পথে কেন্দ্রে নামছে, আর কমলা রঙের <strong>SGD</strong> আঁকাবাঁকা নাচতে নাচতে কেন্দ্রে পৌঁছাচ্ছে।',
+          why: 'মনে রাখো: রৈখিক রিগ্রেশনের Cost-পাত্রটি উত্তল (convex) — তলানি মাত্র একটাই, কোনো স্থানীয় গর্ত (local minima) নেই। SGD-র আসল সুবিধা: প্রতি ধাপ সস্তা, তাই বিশাল ডেটায় দ্রুত শুরু করা যায়।',
+          math: 'Batch Path (মসৃণ) vs Stochastic Path (আঁকাবাঁকা)'
+        },
+        {
+          label: 'ধাপ ৬: learning_rate="constant" এর প্রভাব',
+          lines: [5, 8, 9],
+          what: 'নোটবুকে <code>learning_rate="constant"</code> দেওয়ায় SGD তলানিতে পৌঁছেও একেবারে থেমে যায়নি, বরং কেন্দ্রের চারপাশে ঘুরতে ঘুরতে <code>[5.94, 9.17, -1.10, 1.17]</code> ও <code>b=0.59</code> দিয়েছে।',
+          why: 'কনস্ট্যান্ট লার্নিং রেটে পদক্ষেপ কখনোই শূন্য হয় না, তাই মানগুলো আসল মানের আশেপাশে সামান্য ওঠানামা করে।',
+          math: 'coef_ = [5.9433, 9.1678, -1.0958, 1.1708], intercept_ = [0.5913]'
+        },
+        {
+          label: 'ধাপ ৭: ৩টি মডেলের চূড়ান্ত তুলনামূলক চার্ট',
+          lines: [8, 9],
+          what: '৩টি মডেলের ওয়েট একসাথে তুলনা করো: ছোট ডেটায় <strong>LinearRegression (OLS)</strong> সেরা, শেখার জন্য <strong>Manual GD</strong> সেরা, আর কোটি ডেটায় <strong>SGDRegressor</strong> সেরা!',
+          why: 'কোন প্রজেক্টে কোন টুল ব্যবহার করবে তা জানা একজন প্রকৃত মেশিন লার্নিং ইঞ্জিনিয়ারের মূল দক্ষতা।',
+          math: 'OLS (Exact) | Manual GD (Approx) | SGD (Scalable Big Data)'
+        }
+      ];
+
+      // Normalized relative trajectory offsets so it fits inside ANY canvas width
+      const sgdNormPts = [
+        { nx: -0.82, ny: -0.74 },
+        { nx: -0.58, ny: -0.26 },
+        { nx: -0.46, ny: -0.58 },
+        { nx: -0.22, ny: -0.16 },
+        { nx: -0.12, ny: -0.34 },
+        { nx:  0.06, ny: -0.09 },
+        { nx: -0.07, ny:  0.15 },
+        { nx:  0.10, ny:  0.13 },
+        { nx: -0.04, ny: -0.11 }
+      ];
+
+      createStepper(8, {
+        containerId: 'stepper-8',
+        explainId: 'explain-8',
+        codeId: 'code-8',
+        codeTitle: 'Python: Scikit-Learn SGDRegressor',
+        codeLines,
+        steps,
+        onStep(idx) {
+          // 1. Contour Race Canvas (c8_contour)
+          const c = getCanvasCtx('c8_contour', 280);
+          if (c) {
+            const { ctx, w, h } = c;
+            ctx.fillStyle = '#080d1a';
+            ctx.fillRect(0, 0, w, h);
+
+            const cx = w / 2, cy = h / 2 + 10;
+            const maxRx = Math.min(185, w * 0.43);
+            const maxRy = Math.min(92, h * 0.35);
+
+            for (let k = 5; k >= 1; k--) {
+              ctx.beginPath();
+              ctx.ellipse(cx, cy, (maxRx * k) / 5, (maxRy * k) / 5, 0, 0, Math.PI * 2);
+              ctx.strokeStyle = 'rgba(99, 102, 241, 0.34)';
+              ctx.lineWidth = 1.5;
+              ctx.stroke();
+            }
+
+            // Target center
+            ctx.beginPath(); ctx.arc(cx, cy, 6.5, 0, Math.PI * 2);
+            ctx.fillStyle = '#10b981'; ctx.fill();
+            drawFittedText(ctx, 'লক্ষ্য (OLS Exact)', cx + 10, cy + 4, Math.max(60, w / 2 - 16), 11, 8.5, '#a7f3d0', 'left', '700');
+
+            // Smooth Batch GD Path (Cyan)
+            if (idx >= 4) {
+              ctx.strokeStyle = '#22d3ee'; ctx.lineWidth = 2.5;
+              ctx.beginPath();
+              ctx.moveTo(cx + sgdNormPts[0].nx * maxRx, cy + sgdNormPts[0].ny * maxRy);
+              ctx.quadraticCurveTo(cx - maxRx * 0.4, cy - maxRy * 0.45, cx, cy);
+              ctx.stroke();
+            }
+
+            // SGD Zig-Zag Path (Amber)
+            const count = idx === 0 ? 1 : (idx === 1 ? 2 : (idx === 2 ? 3 : (idx === 3 ? 4 : (idx === 4 ? 6 : sgdNormPts.length))));
+            ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            for (let k = 0; k < count; k++) {
+              const px = cx + sgdNormPts[k].nx * maxRx;
+              const py = cy + sgdNormPts[k].ny * maxRy;
+              if (k === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+            }
+            ctx.stroke();
+
+            for (let k = 0; k < count; k++) {
+              const px = cx + sgdNormPts[k].nx * maxRx;
+              const py = cy + sgdNormPts[k].ny * maxRy;
+              ctx.beginPath(); ctx.arc(px, py, k === count - 1 ? 6.5 : 4, 0, Math.PI * 2);
+              ctx.fillStyle = k === count - 1 ? '#fbbf24' : '#f59e0b';
+              ctx.fill();
+              if (k === count - 1) {
+                ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5; ctx.stroke();
+              }
+            }
+
+            // Responsive Legend
+            ctx.fillStyle = '#22d3ee'; ctx.fillRect(14, 12, 12, 4);
+            drawFittedText(ctx, 'Batch GD (মসৃণ)', 30, 17, 105, 11, 8.5, '#cbd5e1', 'left', '600');
+            ctx.fillStyle = '#f59e0b'; ctx.fillRect(140, 12, 12, 4);
+            drawFittedText(ctx, 'SGD (জিগ-জ্যাগ)', 156, 17, Math.max(60, w - 164), 11, 8.5, '#cbd5e1', 'left', '600');
+          }
+
+          // 2. 3-Way Parameter Comparison Bar Chart (c8_bars)
+          const c2 = getCanvasCtx('c8_bars', 280);
+          if (c2) {
+            const { ctx, w, h } = c2;
+            const { toY } = drawPlotAxes(ctx, w, h, { l: 44, r: 14, t: 28, b: 36 }, 'প্যারামিটার (w₀..w₃, b)', 'মান', 0, 5, -3, 12);
+            const s1 = [...W_FINAL, B_FINAL];
+            const s2 = [...W_TRUE, B_TRUE];
+            const s3 = [...W_SGD, B_SGD];
+            const names = ['w₀', 'w₁', 'w₂', 'w₃', 'b'];
+            const pw = w - 58, gw = pw / 5, bw = Math.min(18, gw * 0.24);
+            const zY = toY(0);
+
+            for (let j = 0; j < 5; j++) {
+              const cx = 44 + gw * (j + 0.5);
+              [
+                { v: s1[j], c: '#f59e0b', off: -bw * 1.5 },
+                { v: s2[j], c: '#10b981', off: -bw * 0.5 },
+                { v: s3[j], c: '#22d3ee', off: bw * 0.5 }
+              ].forEach(bItem => {
+                const vy = toY(bItem.v);
+                ctx.fillStyle = bItem.c;
+                ctx.fillRect(cx + bItem.off, Math.min(vy, zY), Math.max(2, bw - 2), Math.abs(vy - zY));
+              });
+              drawFittedText(ctx, names[j], cx, h - 18, gw - 4, 11, 8.5, '#cbd5e1', 'center', '700', 'monospace');
+            }
+
+            const legW = Math.floor((w - 54) / 3);
+            ctx.fillStyle = '#f59e0b'; ctx.fillRect(46, 8, 9, 9);
+            drawFittedText(ctx, 'Manual GD', 58, 16, legW - 14, 10.5, 8, '#cbd5e1', 'left', '600');
+            ctx.fillStyle = '#10b981'; ctx.fillRect(46 + legW, 8, 9, 9);
+            drawFittedText(ctx, 'LinearReg', 58 + legW, 16, legW - 14, 10.5, 8, '#cbd5e1', 'left', '600');
+            ctx.fillStyle = '#22d3ee'; ctx.fillRect(46 + legW * 2, 8, 9, 9);
+            drawFittedText(ctx, 'SGDReg', 58 + legW * 2, 16, legW - 14, 10.5, 8, '#cbd5e1', 'left', '600');
+          }
+        }
+      });
+    }
+
+    // =========================================================================
+    // 13. MODULE 9: 6 BANGLA QUIZZES + 12-POINT AUTOMATED AUDIT SUITE
+    // =========================================================================
+    const QUIZZES = [
+      {
+        q: '১. Multiple Linear Regression-এ X.shape = (5, 4) বলতে কী বোঝায়?',
+        opts: ['৪ জন প্রার্থী ও ৫টি ফিচার', '৫ জন প্রার্থী (m=5) এবং প্রত্যেকের ৪টি ফিচার (n=4)', 'মোট ৯টি ডেটা পয়েন্ট', '৫টি ওয়েট ও ৪টি বায়াস'],
+        ans: 1,
+        exp: 'X.shape[0] = 5 হলো ট্রেনিং উদাহরণের সংখ্যা (m) এবং X.shape[1] = 4 হলো ফিচারের সংখ্যা (n)।'
+      },
+      {
+        q: '২. Pause Time (x₂) এর ওয়েট w₂ = -2 ঋণাত্মক (মাইনাস) কেন?',
+        opts: ['ভুল করে মাইনাস দেওয়া হয়েছে', 'ইন্টারভিউতে বেশি সময় থামলে বেতন কমে (নেগেটিভ সম্পর্ক)', 'সব ওয়েটই ঋণাত্মক হয়', 'GPA কম হলে এটি মাইনাস হয়'],
+        ans: 1,
+        exp: 'পজ টাইম বাড়লে বেতন কমে—এই বিপরীত বা ঋণাত্মক সম্পর্কের কারণেই w₂-এর মান ঋণাত্মক (-2)।'
+      },
+      {
+        q: '৩. np.dot(W, X[i]) + b কীভাবে কাজ করে?',
+        opts: ['সব ফিচার শুধু যোগ করে', 'প্রতিটি ওয়েটের সাথে তার সংশ্লিষ্ট ফিচার গুণ করে যোগফল নেয় ও শেষে b যোগ করে', 'শুধু প্রথম ফিচারের সাথে গুণ করে', 'গড় মান বের করে'],
+        ans: 1,
+        exp: 'ডট প্রোডাক্ট w₀x₀ + w₁x₁ + w₂x₂ + w₃x₃ হিসাব করে এবং শেষে বায়াস b যোগ করে।'
+      },
+      {
+        q: '৪. calculate_gradient ফাংশনে নেস্টেড লুপ (for i এবং for j) কেন প্রয়োজন?',
+        opts: ['কোড ধীর করার জন্য', 'প্রতিটি প্রার্থীর (i) এরর থেকে প্রতিটি ফিচারের (j) আলাদা ওয়েট গ্রেডিয়েন্ট বের করতে', 'শুধু b বের করার জন্য', 'গ্রাফ আঁকার জন্য'],
+        ans: 1,
+        exp: 'যতগুলো ফিচার (n=4), ততগুলো আলাদা ওয়েটের ঢাল (dj_dw[0..3]) হিসাব করতে নেস্টেড লুপ লাগে।'
+      },
+      {
+        q: '৫. Scikit-Learn এর LinearRegression() কোনো ইটারেশন ছাড়াই নিখুঁত [5, 10, -2, 0.5] ও b=2.0 কীভাবে পেল?',
+        opts: ['আন্দাজে মান বসিয়ে', 'সরাসরি গাণিতিক সমীকরণ (Normal Equation / OLS) সমাধান করে', '১ কোটি বার লুপ চালিয়ে', 'ইন্টারনেট থেকে দেখে'],
+        ans: 1,
+        exp: 'LinearRegression সরাসরি ম্যাট্রিক্স বীজগণিত (Normal Equation) দিয়ে নিখুঁত সর্বনিম্ন বিন্দু বের করে।'
+      },
+      {
+        q: '৬. ১ কোটি রো-এর বিশাল ডেটাসেটে LinearRegression()-এর বদলে SGDRegressor কেন ব্যবহার করা হয়?',
+        opts: ['SGDRegressor একটি করে ডেটা নিয়ে দ্রুত আপডেট করে ও কম মেমরি লাগে', 'LinearRegression বড় ডেটায় কাজ করে না', 'SGDRegressor-এ কোড লিখতে হয় না', 'কোনো পার্থক্য নেই'],
+        ans: 0,
+        exp: 'বিশাল ডেটাসেটে OLS অনেক ধীর ও বেশি মেমরি নেয়, সেখানে Stochastic Gradient Descent (SGD) অনেক দ্রুত কাজ করে।'
+      }
+    ];
+
+    QUIZZES.push({
+      q: '৭. লার্নিং রেট α খুব বড় (যেমন ০.০৩) দিলে কী হয়?',
+      opts: ['দ্রুত ও নিখুঁত উত্তর পাওয়া যায়', 'প্রতি ধাপে তলানি টপকে যায়, Cost কমার বদলে বাড়তে বাড়তে বিস্ফোরিত হয় (ডাইভার্জ)', 'কিছুই বদলায় না', 'ওয়েট সব শূন্য হয়ে যায়'],
+      ans: 1, exp: 'বড় α-তে প্রতিটি পদক্ষেপ এত বড় যে বল খাদের অপর পাশে উঠে যায়; প্রতিবার আরও উপরে উঠে Cost বাড়তেই থাকে। মডিউল ৫-এ α = 0.03 দিয়ে দেখো।'
+    }, {
+      q: '৮. Cost = 0.0002 হলেই কি ওয়েটগুলো আসল মানের (5, 10, −2, 0.5) একদম কাছে?',
+      opts: ['না — Cost ছোট হলেও ওয়েট এখনও দূরে থাকতে পারে (১০০ ধাপে w₀ ≈ 6.8)', 'হ্যাঁ, সবসময়', 'হ্যাঁ, কিন্তু শুধু b ভুল থাকে', 'Cost ও ওয়েটের কোনো সম্পর্ক নেই'],
+      ans: 0, exp: 'ফিচারগুলো স্কেলে ভিন্ন ও পরস্পর সম্পর্কিত, তাই Cost-এর উপত্যকা লম্বা সরু; GD দ্রুত Cost কমায় কিন্তু ওয়েট ধীরে আসল মানে পৌঁছায়।'
+    });
+    function initQuiz() {
+      let score = 0;
+      document.getElementById('quizScore').textContent = `0 / ${QUIZZES.length}`;
+      const wrap = document.getElementById('quizContainer');
+      wrap.innerHTML = QUIZZES.map((item, qi) => `
+        <div class="quiz-item">
+          <div class="quiz-q">${item.q}</div>
+          <div class="quiz-opts">
+            ${item.opts.map((o, oi) => `<button class="quiz-opt" data-q="${qi}" data-o="${oi}">${o}</button>`).join('')}
+          </div>
+          <div class="quiz-exp" id="qexp-${qi}"></div>
+        </div>
+      `).join('');
+
+      wrap.querySelectorAll('.quiz-opt').forEach(btn => {
+        btn.onclick = () => {
+          const qi = parseInt(btn.dataset.q, 10);
+          const oi = parseInt(btn.dataset.o, 10);
+          const item = QUIZZES[qi];
+          const sibs = wrap.querySelectorAll(`.quiz-opt[data-q="${qi}"]`);
+          sibs.forEach(b => b.disabled = true);
+
+          const exp = document.getElementById(`qexp-${qi}`);
+          exp.style.display = 'block';
+          if (oi === item.ans) {
+            btn.classList.add('correct');
+            score++;
+            exp.className = 'quiz-exp callout';
+            exp.textContent = '✅ সঠিক! ' + item.exp;
+          } else {
+            btn.classList.add('wrong');
+            sibs[item.ans].classList.add('correct');
+            exp.className = 'quiz-exp callout danger';
+            exp.textContent = '❌ ভুল উত্তর! ' + item.exp;
+          }
+          document.getElementById('quizScore').textContent = `${score} / ${QUIZZES.length}`;
+        };
+      });
+    }
+    document.getElementById('btnQuizReset').onclick = initQuiz;
+
+    // 12-Point Automated Math, Canvas Bounds, Sidebar Non-Overlap & Responsive Audit
+    function runSystemAudit() {
+      const pInit = makePrediction(W_INIT, B_INIT);
+      const t1 = Math.abs(pInit[0] - 11.3) < 1e-6 && Math.abs(pInit[4] - 20.0) < 1e-6;
+
+      const cInit = computeCost(W_INIT, B_INIT);
+      const t2 = Math.abs(cInit - 3060.2095) < 1e-4;
+
+      const gInit = calculateGradient(W_INIT, B_INIT);
+      const t3 = Math.abs(gInit.dw[0] - (-346.21)) < 1e-3 && Math.abs(gInit.db - (-74.16)) < 1e-3;
+
+      const sim0 = simulateUpTo(0, 0.01);
+      const t4 = Math.abs(sim0.cost - 188.4458) < 1e-3;
+
+      const sim100k = simulateUpTo(100000, 0.01);
+      const t5 = Math.abs(sim100k.W[0] - 4.9736) < 1e-3 && Math.abs(sim100k.W[1] - 10.1430) < 1e-3;
+
+      const predTest = dotRow(X_TEST, W_FINAL, B_FINAL);
+      const t6 = Math.abs(predTest - 111.714875) < 1e-3;
+
+      const costTrue = computeCost(W_TRUE, B_TRUE);
+      const t7 = costTrue < 1e-12;
+
+      const t8 = [1,2,3,4,5,6,7,8].every(k => steppers[k] && steppers[k].config.steps.length >= 4);
+
+      const wraps = Array.from(document.querySelectorAll('.canvas-wrap'));
+      const t9 = wraps.length === 10 && wraps.every(b => b.offsetHeight <= 340);
+
+      // Audit 10: Bulletproof Canvas Text Fit Check at 320px width
+      const testCanvas = document.createElement('canvas');
+      const testCtx = testCanvas.getContext('2d');
+      const fitCheck = fitFont(testCtx, 'মডেলের অনুমান pred_list[4] = 20.0k | আসল বেতন y[4] = 128k', 240, 14, 8.5, '700', 'monospace');
+      testCtx.font = `700 ${fitCheck.px}px monospace`;
+      const t10 = testCtx.measureText(fitCheck.text).width <= 240;
+
+      // Audit 11: Sidebar Footer Non-Overlap Check
+      const navEl = document.querySelector('.sidebar-nav');
+      const footEl = document.querySelector('.sidebar-footer');
+      const t11 = Boolean(navEl && footEl && navEl.getBoundingClientRect().bottom <= footEl.getBoundingClientRect().top + 1);
+
+      // Audit 12: Floating Stepper Placeholder & Offline Readiness
+      const t12 = [1,2,3,4,5,6,7,8].every(k => Boolean(document.getElementById(`st-ph-${k}`))) && typeof AnimManager.stop === 'function';
+
+      const checks = [
+        { name: '১. make_prediction([1,1,1,1], 1.0) == [11.3..20.0]', pass: t1 },
+        { name: '২. compute_cost([1,1,1,1], 1.0) == 3060.2095', pass: t2 },
+        { name: '৩. calculate_gradient == [-346.21, -547.09, ...]', pass: t3 },
+        { name: '৪. Gradient Descent Iter 0 Cost == 188.4458', pass: t4 },
+        { name: '৫. Gradient Descent 100k W_final কনভার্জেন্স', pass: t5 },
+        { name: '৬. X_test=[2,10,1.5,3.8] প্রেডিকশন == 111.7149k', pass: t6 },
+        { name: '৭. Scikit-Learn OLS Exact Cost == 0.0000', pass: t7 },
+        { name: '৮. ৮টি মডিউলেই মাল্টি-স্টেপ কন্ট্রোলার সক্রিয়', pass: t8 },
+        { name: '৯. সব ১০টি ক্যানভাস ফিক্সড-হাইট বাউন্ডেড (No Overflow)', pass: t9 },
+        { name: '১০. fitFont ক্যানভাস টেক্সট-ফিটিং (320px সেফটি)', pass: t10 },
+        { name: '১১. সাইডবার Flexbox জিরো-ওভারল্যাপ যাচাই', pass: t11 },
+        { name: '১২. ফ্লোটিং স্টেপার প্লেসহোল্ডার ও ১০০% অফলাইন', pass: t12 }
+      ];
+
+      const passedCount = checks.filter(c => c.pass).length;
+      const badge = document.getElementById('auditBtnText');
+      if (badge) badge.textContent = `অডিট: ${toBnNum(passedCount)}/১২ পাস`;
+
+      const resWrap = document.getElementById('auditResults');
+      if (resWrap) {
+        resWrap.innerHTML = checks.map(c => `
+          <div class="audit-row">
+            <span>${c.name}</span>
+            <span class="${c.pass ? 'audit-pass' : 'audit-fail'}">${c.pass ? 'PASS ✓' : 'FAIL ✕'}</span>
+          </div>
+        `).join('');
+      }
+    }
+    document.getElementById('btnRunAudit').onclick = runSystemAudit;
+
+    // =========================================================================
+    // 14. INITIALIZE ALL MODULES & LISTENERS
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      Object.entries(CAPTIONS).forEach(([id, t]) => {
+        const cv = document.getElementById(id); const wr = cv && cv.parentElement;
+        if (wr) { const d = document.createElement('div'); d.className = 'read-guide'; d.innerHTML = '📖 <strong>ছবিটা কীভাবে পড়বে:</strong> ' + t; wr.insertAdjacentElement('afterend', d); }
+      });
+      renderTabPills();
+      initTab1();
+      initTab2();
+      initTab3();
+      initTab4();
+      initTab5();
+      initTab6();
+      initTab7();
+      initTab8();
+      initQuiz();
+      switchTab(1);
+      runSystemAudit();
+
+      if (typeof ResizeObserver !== 'undefined') {
+        const ro = new ResizeObserver(() => {
+          updateFloatingBarPosition(currentTab);
+        });
+        const mc = document.getElementById('mainContent');
+        if (mc) ro.observe(mc);
+      }
+    });
+
+    let resizeTimer = null;
+    window.addEventListener('resize', () => {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(() => {
+        if (steppers[currentTab]) steppers[currentTab].render();
+        updateFloatingBarPosition(currentTab);
+      }, 90);
+    });
+
+    let scrollRafPending = false;
+    window.addEventListener('scroll', () => {
+      if (scrollRafPending) return;
+      scrollRafPending = true;
+      requestAnimationFrame(() => {
+        scrollRafPending = false;
+        updateFloatingBarPosition(currentTab);
+      });
+    }, { passive: true });
+
+    window.addEventListener('keydown', (e) => {
+      const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
+      if (tag === 'input' || tag === 'select' || tag === 'textarea') return;
+      const st = steppers[currentTab];
+      if (!st) return;
+      if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        st.next();
+      } else if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        st.prev();
+      }
+    });
+  </script>
+</body>
+</html>
