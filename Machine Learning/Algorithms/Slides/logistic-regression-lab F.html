@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="bn"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>লজিস্টিক রিগ্রেশন — শূন্য থেকে (ইন্টারেক্টিভ ল্যাব)</title>
+<style>
+:root{--bg:#0b1220;--card:#111a2e;--line:#243049;--tx:#e2e8f0;--mu:#94a3b8;--cy:#38bdf8;--gr:#22c55e;--rd:#ef4444;--yl:#fbbf24;--ind:#818cf8}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font-family:"Hind Siliguri","Noto Sans Bengali",system-ui,sans-serif;line-height:1.75}
+header{padding:1.2rem 1rem .4rem;max-width:1000px;margin:auto}h1{margin:0;font-size:1.5rem}header p{color:var(--mu);margin:.2rem 0}
+nav{position:sticky;top:0;z-index:20;background:rgba(11,18,32,.96);border-bottom:1px solid var(--line);display:flex;gap:.4rem;overflow-x:auto;padding:.5rem 1rem}
+nav button{flex:none;background:var(--card);color:var(--tx);border:1px solid var(--line);border-radius:999px;padding:.35rem .8rem;font:inherit;font-size:.88rem;cursor:pointer}
+nav button.on{background:var(--cy);color:#04121f;border-color:var(--cy);font-weight:700}
+main{max-width:1000px;margin:auto;padding:1rem}.mod{display:none}.mod.on{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:1rem 1.1rem;margin-bottom:1rem}
+h2{margin:.1rem 0 .5rem;font-size:1.25rem}h3{margin:.2rem 0 .4rem;font-size:1.05rem;color:var(--cy)}
+.goal{border-left:4px solid var(--gr);background:rgba(34,197,94,.08);padding:.5rem .8rem;border-radius:8px;margin:.6rem 0}
+.ana{border-left:4px solid var(--yl);background:rgba(251,191,36,.08);padding:.5rem .8rem;border-radius:8px;margin:.6rem 0}
+.warn{border-left:4px solid var(--rd);background:rgba(239,68,68,.08);padding:.5rem .8rem;border-radius:8px;margin:.6rem 0}
+.rg{font-size:.82rem;color:var(--mu);background:rgba(129,140,248,.1);border-left:3px solid var(--ind);padding:.45rem .7rem;border-radius:8px;margin:.5rem 0}
+canvas{width:100%;height:290px;display:block;border-radius:10px;border:1px solid var(--line)}
+.row{display:flex;gap:.8rem;flex-wrap:wrap}.row>*{flex:1 1 300px;min-width:0}
+label{display:block;font-size:.9rem;margin:.3rem 0 0}input[type=range]{width:100%}
+button.b,select{background:#1e293b;color:var(--tx);border:1px solid var(--line);border-radius:8px;padding:.4rem .7rem;font:inherit;font-size:.88rem;cursor:pointer;margin:.15rem}
+button.b:hover{border-color:var(--cy)}button.p{background:var(--cy);color:#04121f;font-weight:700;border-color:var(--cy)}
+table{border-collapse:collapse;width:100%;font-size:.84rem}th,td{border:1px solid var(--line);padding:.3rem .45rem;text-align:center}th{background:#16223a}
+.sc{overflow-x:auto}.mono{font-family:ui-monospace,Consolas,monospace}.big{font-size:1.4rem;font-weight:700;color:var(--yl)}
+.pill{display:inline-block;background:#16223a;border:1px solid var(--line);border-radius:999px;padding:.1rem .6rem;margin:.1rem;font-size:.85rem}
+.ok{color:var(--gr)}.no{color:var(--rd)}.bar{height:16px;border-radius:8px;background:linear-gradient(90deg,var(--rd),var(--yl),var(--gr));position:relative;margin:.5rem 0}
+.bar i{position:absolute;top:-4px;width:4px;height:24px;background:#fff;border-radius:2px}
+.term{border-bottom:1px dotted var(--cy);cursor:help;position:relative}
+.term:hover::after,.term:focus::after{content:attr(data-tip);position:absolute;left:0;top:100%;z-index:50;width:max-content;max-width:min(260px,75vw);background:#050a14;border:1px solid var(--cy);padding:.4rem .6rem;border-radius:8px;font-size:.78rem;line-height:1.5;white-space:normal;box-shadow:0 8px 24px #000a}
+:focus-visible{outline:2px solid var(--cy);outline-offset:2px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+.sb{position:sticky;top:52px;z-index:15;background:linear-gradient(135deg,#131c31,#19243e);border:1px solid #3b4b6b;border-radius:14px;padding:.6rem .8rem;box-shadow:0 6px 20px #0007}
+.sh{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;justify-content:space-between}.sl{color:var(--yl);font-weight:700}
+.pl{display:flex;gap:.25rem;flex-wrap:wrap;margin-top:.5rem}.pl button{background:#16223a;color:var(--tx);border:1px solid var(--line);border-radius:999px;min-width:28px;padding:.05rem .45rem;font:inherit;font-size:.78rem;cursor:pointer}
+.pl button.v{border-color:var(--cy)}.pl button.on{background:var(--cy);color:#04121f;font-weight:700}
+.pg{height:4px;background:#1e293b;border-radius:3px;margin-top:.5rem}.pg i{display:block;height:100%;background:var(--gr);border-radius:3px;transition:width .3s}
+.ex{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:.6rem;margin:.7rem 0}.ex>div{background:#0e1628;border:1px solid var(--line);border-radius:10px;padding:.6rem .8rem;font-size:.9rem}.ex h4{margin:0 0 .2rem;font-size:.85rem;color:var(--cy)}
+.chain{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}.chip{background:#16223a;border:2px solid var(--line);border-radius:10px;padding:.4rem .7rem;opacity:.2;transform:scale(.94);transition:all .45s}
+.chip.show{opacity:1;transform:none}.chip.act{border-color:var(--yl);animation:pu 1s infinite alternate}@keyframes pu{to{box-shadow:0 0 20px #fbbf24aa}}
+.hid{opacity:.12}td.act,th.act{background:rgba(251,191,36,.22);outline:2px solid var(--yl)}tr.ra{background:rgba(251,191,36,.15)}
+.bd canvas{height:210px;margin:0}.stp{margin:.8rem 0}
+
+.gl{font-size:.85rem;border-left:4px solid var(--gr);background:rgba(34,197,94,.08);padding:.3rem .7rem;border-radius:8px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;margin-top:.6rem}.two canvas{min-width:0}
+@media(max-width:899px){.two{grid-template-columns:1fr}}
+@media(min-width:900px){
+body{display:grid;grid-template-columns:190px minmax(0,1fr);grid-template-rows:auto 1fr;align-items:start}
+header{grid-column:2;max-width:none;margin:0;padding:.7rem 1.2rem .2rem}
+nav{grid-row:1/3;grid-column:1;position:sticky;top:0;height:100vh;flex-direction:column;border-bottom:0;border-right:1px solid var(--line);overflow-y:auto;padding:1rem .6rem;gap:.5rem}
+nav button{border-radius:10px;text-align:left;padding:.55rem .8rem}
+main{grid-column:2;max-width:none;margin:0;padding:.4rem 1.2rem 1rem}
+.stp{display:grid;grid-template-columns:minmax(300px,34%) minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr);gap:.6rem;height:calc(100vh - 24px);margin:.4rem 0}
+.stp .gl,.stp .sb{grid-column:1/-1}.stp .sb{position:static}
+.stp .ex{display:flex;flex-direction:column;overflow:auto;margin:0}.stp .bd{overflow:auto;padding-right:.2rem}}
+</style></head><body>
+<header><h1>🎯 লজিস্টিক রিগ্রেশন — শূন্য থেকে বোঝা</h1><p>৪ জন Passenger-এর ছোট Data, কিন্তু প্রতিটি ধাপ আসল গণনা: তুমি স্লাইডার নাড়ো, হিসাব নিজে বদলাবে। শব্দের নিচে ডটেড দাগ থাকলে মাউস নাও/ট্যাপ করো। 🎬 "Step by Step" কার্ডে কিবোর্ডের ← → চেপেও এগোনো যায়।</p></header>
+<nav id="nav"></nav>
+<main>
+
+<section class="mod on" id="m1"><div class="card ann">
+<h2>১. গল্প ও Data</h2>
+<p>একটা জাহাজে ৪ জন Passenger। প্রত্যেকের <strong>Age</strong> ও <strong>Ticket Price</strong> জানা আছে, আর জানা আছে সে বেঁচেছে (<code>1</code>) নাকি বাঁচেনি (<code>0</code>)। এখন নতুন একজন Passenger-এর তথ্য দিলে কম্পিউটার বলবে: <strong>"বাঁচার Probability কত?"</strong> — এর নামই লজিস্টিক রিগ্রেশন (এটি আসলে Classification-এর পদ্ধতি, নামে "রিগ্রেশন" আছে মাত্র)।</p>
+<div class="goal">🎯 <strong>Learning Goal:</strong> Data কেমন, <code>X</code> আর <code>y</code> কী, এবং কেন সাধারণ সরলরেখা (লিনিয়ার রিগ্রেশন) এখানে চলে না।</div>
+<div class="sc"><table id="dt"></table></div>
+<canvas id="c1"></canvas>
+<div class="rg">📖 <strong>How to read the chart:</strong> প্রতিটি বৃত্ত = ১ জন Passenger। অনুভূমিক অক্ষে Age, উল্লম্বে Ticket Price। 🟢 সবুজ = বেঁচেছে (1), 🔴 লাল = বাঁচেনি (0)। আমাদের কাজ: এমন একটা Decision Boundary আঁকা যা সবুজ ও লালকে আলাদা করে।</div>
+<div class="warn">⚠️ <strong>কেন লিনিয়ার রিগ্রেশন না?</strong> সরলরেখা −০.৩ বা ১.৪ এর মতো উত্তর দিতে পারে, কিন্তু Probability সবসময় ০ থেকে ১-এর মধ্যে থাকতে হয়। তাই আমরা রেখার ফলাফলকে একটা "S-আকৃতির ফাঁদে" ঢুকিয়ে ০–১-এ আনব — সেটাই Sigmoid (পরের মডিউল)।</div>
+<h3>পুরো পথটা এক নজরে</h3>
+<p><span class="pill">১ Data</span>→<span class="pill">২ z = w·x + b</span>→<span class="pill">৩ σ(z) = Probability</span>→<span class="pill">৪ ভুল মাপা (Cost)</span>→<span class="pill">৫ Gradient (Gradient)</span>→<span class="pill">৬ Step by Step শেখা (GD)</span>→<span class="pill">৭ নতুন যাত্রীতে ব্যবহার</span></p>
+<ul><li><code>X</code> = তথ্যের টেবিল (৪ সারি × ২ কলাম), <code>y</code> = সঠিক উত্তর (০/১)</li><li><code>w</code> (Weight) = কোন তথ্য কতটা গুরুত্বপূর্ণ; <code>b</code> (Bias) = শুরুর ঝোঁক</li><li><code>p</code> = মডেলের দেওয়া Probability; <code>α</code> = প্রতি ধাপে কতটা এগোব</li></ul>
+</div></section>
+
+<section class="mod" id="m2"><div class="card ann">
+<h2>২. Sigmoid — যেকোনো সংখ্যাকে Probability বানানো মেশিন</h2>
+<div class="goal">🎯 <strong>Learning Goal:</strong> <code>z</code> (যেকোনো সংখ্যা, −∞ থেকে +∞) কীভাবে <code>σ(z)</code> (০ থেকে ১) হয়, এবং ০.৫ কেন Decision Boundary।</div>
+<p class="mono">σ(z) = 1 / (1 + e<sup>−z</sup>)</p>
+<label>z = <b id="zv"></b><input id="zs" type="range" min="-8" max="8" step="any" value="0"></label>
+<canvas id="c2"></canvas>
+<div class="rg">📖 <strong>How to read:</strong> নিচের অক্ষে z, পাশের অক্ষে Probability। হলুদ বিন্দু সরে সরে দেখাও z বদলালে Probability কীভাবে বদলায়। কমলা দাগ = ০.৫ (সিদ্ধান্তের সীমা)।</div>
+<p id="zt"></p>
+<div class="sc"><table id="zt2"></table></div>
+<div class="ana">🧩 <strong>Analogy:</strong> Sigmoid একটা ডিমার সুইচের মতো। z খুব ছোট হলে প্রায় বন্ধ (০), খুব বড় হলে প্রায় পুরো চালু (১), আর z = ০ হলে ঠিক মাঝখানে (০.৫) — "অর্ধেক নিশ্চিত"।</div>
+</div></section>
+
+<section class="mod" id="m3"><div class="card ann">
+<h2>৩. Prediction — w, b দিয়ে Passenger-এর Probability</h2>
+<div class="goal">🎯 <strong>Learning Goal:</strong> প্রতিটি Passenger-এর জন্য ১) <code>z = w₁·Age + w₂·Price + b</code> ২) <code>p = σ(z)</code> ৩) <code>p &gt; 0.5</code> হলে "বাঁচবে (1)"। স্লাইডার নেড়ে হলুদ Decision Boundary সরাও এবং সব ✓ করার চেষ্টা করো।</div>
+<h3>🎬 পর্দার পেছনের হিসাব — একজন Passenger-এর Prediction <select id="sel3" class="b"><option value="0">P1</option><option value="1">P2</option><option value="2">P3</option><option value="3">P4</option></select></h3><div id="sp3"></div>
+<div class="row"><div>
+<label>w₁ (Age-এর Weight) = <b id="w1v"></b><input id="w1" type="range" min="-1" max="1" step="any"></label>
+<label>w₂ (Price-এর Weight) = <b id="w2v"></b><input id="w2" type="range" min="-3" max="3" step="any"></label>
+<label>b (Bias) = <b id="bv"></b><input id="bs" type="range" min="-15" max="5" step="any"></label>
+<button class="b" id="pi">📓 নোটবুকের কোডের মান (b=0.01)</button><button class="b" id="pz">⓪ সব শূন্য</button><button class="b" id="pt">🏆 প্রশিক্ষিত মান</button>
+<p>সঠিক: <span class="big" id="acc"></span></p></div><div><canvas id="c3"></canvas></div></div>
+<div class="rg">📖 <strong>Chart:</strong> হলুদ রেখা = Decision Boundary (এখানে z = 0, অর্থাৎ p = 0.৫)। পেছনের সবুজ ছায়া = "বাঁচবে" এলাকা, লাল ছায়া = "বাঁচবে না" এলাকা; ছায়া যত গাঢ়, মডেল তত নিশ্চিত।</div>
+<div class="sc"><table id="pt3"></table></div>
+<div class="ana">🧩 <strong>Analogy:</strong> w হলো প্রতিটি তথ্যের ভোটের ওজন, b হলো আগে থেকেই একটা ঝোঁক। সব ভোট যোগ করে (z) সিগময়েডে দিলে "আত্মবিশ্বাসের শতাংশ" মেলে।</div>
+</div></section>
+
+<section class="mod" id="m4"><div class="card ann">
+<h2>৪. Cost (Log Loss) — ভুলের একটাই সংখ্যা</h2>
+<div class="goal">🎯 <strong>Learning Goal:</strong> মডেল কতটা ভুল তা মাপার সূত্র, এবং কেন "আত্মবিশ্বাসী ভুল" সবচেয়ে বড় Penalty পায়।</div>
+<h3>🎬 পর্দার পেছনের হিসাব — Cost কীভাবে তৈরি হয় (মডিউল ৩-এর w, b দিয়ে)</h3><div id="sp4"></div>
+<p class="mono">প্রতিজনের ভুল = −[ y·ln(p) + (1−y)·ln(1−p) ] &nbsp; | &nbsp; Cost J = সবার গড়</p>
+<label>মডেলের দেওয়া Probability p = <b id="pv"></b><input id="ps" type="range" min="0.01" max="0.99" step="any" value="0.7"></label>
+<canvas id="c4"></canvas>
+<div class="rg">📖 <strong>How to read:</strong> 🟢 সবুজ বক্ররেখা = Passenger আসলে বেঁচেছে (y=1) হলে Penalty; 🔴 লাল = বাঁচেনি (y=0) হলে Penalty। p সরালে দেখো: ভুল দিকে p যত চরমে যায়, Penalty তত আকাশচুম্বী।</div>
+<p id="lt"></p>
+<h3>তোমার বর্তমান w, b (মডিউল ৩) দিয়ে প্রতিজনের ভুল</h3>
+<div class="sc"><table id="ct"></table></div>
+<p id="cn"></p><button class="b" id="cs">📓 নোটবুকের ছাপা আউটপুট মেলাও (w=[0.5, −2], b=0)</button><button class="b" id="cs2">📓 নোটবুকের কোডের মান (b=0.01)</button>
+<div class="warn">📓 <strong>নোটবুকে একটি অসঙ্গতি পেয়েছি:</strong> কোডে <code>b_init = 0.01</code> লেখা, কিন্তু ছাপা ফলাফল (Cost 5.8783, Prediction [False False False True]) আসলে <code>b = 0</code>-এর। b=0.01 দিলে Cost হয় 5.8777 এবং P2-এর z = 0.01, p = 0.5025, তাই Prediction True। (সম্ভবত সেল ভিন্ন ক্রমে চালানো হয়েছিল।) ওপরের দুই বাটন চেপে নিজেই মিলিয়ে নাও।</div>
+<div class="warn">⚠️ <strong>কেন বর্গ-ভুল (MSE) নয়?</strong> Sigmoid-এর সাথে MSE মিললে Cost-এর পাহাড়ে অনেক সমতল জায়গা তৈরি হয়, শেখা আটকে যায়। Log Loss এ সমস্যা নেই, আর এর Gradient-এর সূত্রও সহজ (পরের মডিউল)।</div>
+</div></section>
+
+<section class="mod" id="m5"><div class="card ann">
+<h2>৫. Gradient Descent ল্যাব — কম্পিউটার নিজে শেখে</h2>
+<div class="goal">🎯 <strong>Learning Goal:</strong> Gradient = (p − y) × তথ্য-এর গড়; তারপর <code>w = w − α × Gradient</code>। বাটন চেপে ১ ধাপ, ১০০ ধাপ বা নোটবুকের মতো ১,০০,০০০ ধাপ চালাও।</div>
+<h3>🎬 পর্দার পেছনের হিসাব — একটি Iteration-এর ভেতরে কী ঘটে (নিচের ল্যাবের বর্তমান Weight থেকে)</h3><div id="sp5"></div>
+<div class="row"><div>
+<label>Learning Rate α: <select id="al"><option>0.001</option><option selected>0.01</option><option>0.1</option><option>1</option></select></label>
+<label><input type="checkbox" id="scale"> Feature Scaling করো (Age÷50, Price÷25)</label>
+<button class="b p" data-n="1">▶ 1 Step</button><button class="b" data-n="10">১০</button><button class="b" data-n="100">১০০</button><button class="b" data-n="1000">১,০০০</button><button class="b" data-n="100000">1,00,000 (Notebook)</button><br>
+<button class="b" id="play">⏯ Auto Play</button><button class="b" id="rs">↺ Reset</button>
+<p id="st" class="mono"></p></div><div><canvas id="c5b"></canvas></div></div>
+<div class="rg">📖 <strong>Right chart:</strong> প্রতিবার শেখার পর Decision Boundary কীভাবে সরছে। শুরুতে সব p = 0.৫ (কিছুই জানে না), শেষে রেখা সবুজ-লাল আলাদা করে।</div>
+<canvas id="c5a"></canvas>
+<div class="rg">📖 <strong>Cost graph:</strong> অনুভূমিক অক্ষে ধাপ, উল্লম্বে Cost। নিচে নামা = মডেল ভালো হচ্ছে। (স্কেলিং ছাড়া শুরুতে Cost একটু উঠেও যেতে পারে — নোটবুকেও ০.৬৯→০.৭৩ হয়েছিল!)</div>
+<h3>Latest Step-এর পুরো Calculation</h3>
+<div class="sc" id="bk"></div>
+<div class="ana">🧩 <strong>Analogy:</strong> কুয়াশায় ঢাকা পাহাড়ে চোখ বেঁধে নামা: পায়ের নিচের Gradient অনুভব করে (gradient) নিচের দিকে ছোট পা (α) ফেলা। স্কেলিং হলো পাহাড়ের খাড়া-সরু খাদ সমান করে দেওয়া, তাই দ্রুত নামা যায়।</div>
+</div></section>
+
+<section class="mod" id="m6"><div class="card ann">
+<h2>৬. ফলাফল ও নতুন Passenger</h2>
+<div class="goal">🎯 <strong>Learning Goal:</strong> প্রশিক্ষিত মডেলের ফলাফল পড়া, এবং নতুন Passenger-এর জন্য Probability বের করা।</div>
+<p id="fw"></p><div class="sc"><table id="ft"></table></div>
+<h3>🧪 নতুন Passenger পরীক্ষা করো</h3>
+<label>Age = <b id="nav1"></b><input id="na" type="range" min="1" max="80" step="1" value="30"></label>
+<label>Ticket Price = <b id="npv"></b><input id="np" type="range" min="1" max="30" step="1" value="10"></label>
+<div class="bar"><i id="nb"></i></div><p id="nt"></p>
+<canvas id="c6"></canvas>
+<div class="rg">📖 <strong>Chart:</strong> সাদা বিন্দু = তোমার নতুন Passenger। সে সবুজ এলাকায় পড়লে মডেল বলবে "বাঁচবে"।</div>
+<h3>Key Takeaways</h3>
+<ul><li><strong>Data মাত্র ৪টি</strong> — এটা শেখার জন্য; বাস্তবে শত-হাজার Data লাগে এবং আলাদা টেস্ট ডেটায় যাচাই করতে হয়।</li>
+<li>Data রেখা দিয়ে নিখুঁত আলাদা করা যায়, তাই ধাপ বাড়ালে Weight বাড়তেই থাকে আর Cost কখনো ঠিক ০ হয় না, শুধু ০-এর দিকে যায়।</li>
+<li>০.৫ কোনো ঈশ্বরপ্রদত্ত সংখ্যা নয় — ঝুঁকিভেদে Threshold বদলানো যায়।</li>
+<li>বাস্তবে Feature Scaling প্রায় সবসময় করা হয় (মডিউল ৫-এর টিকবক্সে তফাত দেখো)।</li></ul>
+</div></section>
+</main>
+<script>
+const $=i=>document.getElementById(i),X=[[10,3],[20,5],[35,20],[50,10]],Y=[0,0,1,1],M=4;
+const sig=z=>1/(1+Math.exp(-z)),cl=p=>Math.min(1-1e-15,Math.max(1e-15,p)),f=(n,d=4)=>(+n).toFixed(d);
+const li=(p,y)=>-(y*Math.log(cl(p))+(1-y)*Math.log(1-cl(p)));
+const cost=(w,b,xs=X)=>xs.reduce((s,v,i)=>s+li(sig(w[0]*v[0]+w[1]*v[1]+b),Y[i]),0)/M;
+function grad(w,b,xs=X){let g=[0,0],gb=0;xs.forEach((v,i)=>{const e=sig(w[0]*v[0]+w[1]*v[1]+b)-Y[i];gb+=e;g[0]+=e*v[0];g[1]+=e*v[1]});return{g:[g[0]/M,g[1]/M],gb:gb/M}}
+let TR;{let w=[0,0],b=0;for(let i=0;i<100000;i++){const r=grad(w,b);w=[w[0]-.01*r.g[0],w[1]-.01*r.g[1]];b-=.01*r.gb}TR={w,b}}
+const S3={w:[.5,-2],b:.01};
+const TERMS={'Sigmoid':'S-আকৃতির ফাংশন: যেকোনো সংখ্যাকে ০–১ এর মধ্যে আনে।','Log Loss':'Probability-এর জন্য ভুল মাপার সূত্র (Binary Cross-Entropy)।','Cost':'পুরো মডেল গড়ে কতটা ভুল — একটিমাত্র সংখ্যা; যত কম তত ভালো।','Gradient':'Gradient — কোন Weight কোন দিকে বদলালে Cost কমবে।','Gradient':'কোন দিকে গেলে Cost কমবে তার দিক ও পরিমাণ।','Learning Rate':'α — প্রতি ধাপে কতটা বড় পদক্ষেপ। বেশি বড় হলে লাফিয়ে খাদ পার হয়ে যায়।','Weight':'w — একটি তথ্যের গুরুত্ব।','Bias':'b — তথ্য ছাড়াই শুরুর ঝোঁক।','Feature Scaling':'সব তথ্যকে কাছাকাছি মাপে আনা, যাতে শেখা দ্রুত হয়।','Threshold':'Probability কত হলে "হ্যাঁ" বলব — সাধারণত ০.৫।','Decision Boundary':'যে রেখার এপাশে "বাঁচবে", ওপাশে "বাঁচবে না" (Decision Boundary)।','Classification':'Data-কে ক্লাসে (০/১) ভাগ করার কাজ।'};
+const TRE=new RegExp('('+Object.keys(TERMS).sort((a,b)=>b.length-a.length).join('|')+')');
+document.querySelectorAll('.ann').forEach(el=>el.querySelectorAll('p,li,.goal,.warn,.ana').forEach(n=>{if(n.querySelector('.term')||/class="term"/.test(n.innerHTML))return;const seen={};n.innerHTML=n.innerHTML.split(/(<[^>]+>)/).map((s,i)=>i%2?s:s.replace(new RegExp(TRE.source,'g'),t=>seen[t]?t:(seen[t]=1,`<span class="term" tabindex="0" data-tip="${TERMS[t]}">${t}</span>`))).join('')}));
+function cv(id){const c=$(id),r=c.getBoundingClientRect(),d=devicePixelRatio||1;c.width=r.width*d;c.height=r.height*d;const x=c.getContext('2d');x.scale(d,d);return{x,w:r.width,h:r.height}}
+function frame(id,x0,x1,y0,y1,xl,yl){const{x,w,h}=cv(id),p={l:46,r:12,t:12,b:36},tx=v=>p.l+(v-x0)/(x1-x0)*(w-p.l-p.r),ty=v=>h-p.b-(v-y0)/(y1-y0)*(h-p.t-p.b);
+x.fillStyle='#0b1220';x.fillRect(0,0,w,h);x.font='11px sans-serif';x.strokeStyle='#1e293b';x.fillStyle='#94a3b8';
+for(let i=0;i<=5;i++){const a=x0+(x1-x0)*i/5,b=y0+(y1-y0)*i/5;x.beginPath();x.moveTo(tx(a),ty(y0));x.lineTo(tx(a),ty(y1));x.moveTo(tx(x0),ty(b));x.lineTo(tx(x1),ty(b));x.stroke();x.textAlign='center';x.fillText(+a.toFixed(2),tx(a),h-p.b+14);x.textAlign='right';x.fillText(+b.toFixed(2),p.l-5,ty(b)+4)}
+x.textAlign='center';x.fillText(xl,(p.l+w-p.r)/2,h-4);x.save();x.translate(11,(p.t+h-p.b)/2);x.rotate(-Math.PI/2);x.fillText(yl,0,0);x.restore();return{x,w,h,p,tx,ty}}
+function scatter(id,w0,b0,extra,ghost){const{x,w,h,p,tx,ty}=frame(id,0,60,0,25,'Age','Ticket Price');
+if(w0){for(let px=p.l;px<w-p.r;px+=8)for(let py=p.t;py<h-p.b;py+=8){const ax=(px-p.l)/(w-p.l-p.r)*60,ay=25-(py-p.t)/(h-p.t-p.b)*25,pr=sig(w0[0]*ax+w0[1]*ay+b0);x.fillStyle=pr>.5?`rgba(34,197,94,${(pr-.5)*.55})`:`rgba(239,68,68,${(.5-pr)*.55})`;x.fillRect(px,py,8,8)}
+x.save();x.beginPath();x.rect(p.l,p.t,w-p.l-p.r,h-p.t-p.b);x.clip();x.strokeStyle='#fbbf24';x.lineWidth=2.5;x.beginPath();
+if(Math.abs(w0[1])>1e-9){x.moveTo(tx(0),ty(-b0/w0[1]));x.lineTo(tx(60),ty(-(w0[0]*60+b0)/w0[1]))}else if(Math.abs(w0[0])>1e-9){x.moveTo(tx(-b0/w0[0]),ty(0));x.lineTo(tx(-b0/w0[0]),ty(25))}x.stroke();if(ghost&&Math.abs(ghost[0][1])>1e-9){x.setLineDash([6,5]);x.strokeStyle='#cbd5e1';x.lineWidth=2;x.beginPath();x.moveTo(tx(0),ty(-ghost[1]/ghost[0][1]));x.lineTo(tx(60),ty(-(ghost[0][0]*60+ghost[1])/ghost[0][1]));x.stroke();x.setLineDash([])}x.restore()}
+X.forEach((v,i)=>{x.beginPath();x.arc(tx(v[0]),ty(v[1]),8,0,7);x.fillStyle=Y[i]?'#22c55e':'#ef4444';x.fill();x.strokeStyle='#fff';x.lineWidth=1.5;x.stroke();x.fillStyle='#fff';x.textAlign='center';x.fillText('P'+(i+1),tx(v[0]),ty(v[1])-12)});
+if(extra){x.beginPath();x.arc(tx(extra[0]),ty(extra[1]),7,0,7);x.fillStyle='#fff';x.fill();x.strokeStyle='#38bdf8';x.lineWidth=3;x.stroke()}}
+const R={};let SP3,SP4,SP5;
+R[1]=()=>{$('dt').innerHTML='<tr><th>Passenger</th><th>Age</th><th>Ticket Price</th><th>y (বেঁচেছে?)</th></tr>'+X.map((v,i)=>`<tr><td>P${i+1}</td><td>${v[0]}</td><td>${v[1]}</td><td class="${Y[i]?'ok':'no'}">${Y[i]} ${Y[i]?'বেঁচেছে':'বাঁচেনি'}</td></tr>`).join('');scatter('c1')};
+function sigCurve(id,z,st){const{x,tx,ty}=frame(id,-8,8,0,1,'z','σ(z) = Probability'),zc=Math.max(-8,Math.min(8,z));x.strokeStyle='#38bdf8';x.lineWidth=2.5;x.beginPath();for(let i=-8;i<=8.01;i+=.1)i<-7.99?x.moveTo(tx(i),ty(sig(i))):x.lineTo(tx(i),ty(sig(i)));x.stroke();x.setLineDash([5,4]);
+if(st>=3){x.strokeStyle='#f97316';x.beginPath();x.moveTo(tx(-8),ty(.5));x.lineTo(tx(8),ty(.5));x.stroke()}
+if(st>=1){x.strokeStyle='#fbbf24';x.beginPath();x.moveTo(tx(zc),ty(0));x.lineTo(tx(zc),ty(st>=2?sig(z):1));x.stroke()}
+if(st>=2){x.beginPath();x.moveTo(tx(zc),ty(sig(z)));x.lineTo(tx(-8),ty(sig(z)));x.stroke()}
+x.setLineDash([]);if(st>=1){x.beginPath();x.arc(tx(zc),ty(st>=2?sig(z):0),7,0,7);x.fillStyle='#fbbf24';x.fill()}}
+R[2]=()=>{const z=+$('zs').value;sigCurve('c2',z,3);
+$('zv').textContent=f(z,2);const p=sig(z);$('zt').innerHTML=`z = ${f(z,2)} → e<sup>−z</sup> = ${f(Math.exp(-z))} → σ(z) = 1/(1+${f(Math.exp(-z))}) = <b class="big">${f(p)}</b> → ${p>.5?'<span class="ok">১ (বাঁচবে)</span>':'<span class="no">০ (বাঁচবে না)</span>'}`;
+$('zt2').innerHTML='<tr><th>z</th>'+[-6,-4,-2,-1,0,1,2,4,6].map(v=>`<td>${v}</td>`).join('')+'</tr><tr><th>σ(z)</th>'+[-6,-4,-2,-1,0,1,2,4,6].map(v=>`<td>${f(sig(v),3)}</td>`).join('')+'</tr>'};
+function predRows(w,b){return X.map((v,i)=>{const z=w[0]*v[0]+w[1]*v[1]+b,p=sig(z),c=+(p>.5);return{v,z,p,c,ok:c==Y[i],i}})}
+R[3]=()=>{const{w,b}=S3;$('w1').value=w[0];$('w2').value=w[1];$('bs').value=b;$('w1v').textContent=f(w[0]);$('w2v').textContent=f(w[1]);$('bv').textContent=f(b);
+const r=predRows(w,b);$('acc').textContent=r.filter(q=>q.ok).length+' / 4';
+$('pt3').innerHTML='<tr><th>Passenger</th><th>z = w₁·Age + w₂·Price + b</th><th>p = σ(z)</th><th>Prediction</th><th>আসল</th><th></th></tr>'+r.map(q=>`<tr><td>P${q.i+1}</td><td class="mono">${f(w[0],2)}×${q.v[0]} + (${f(w[1],2)})×${q.v[1]} + ${f(b,2)} = ${f(q.z,2)}</td><td>${f(q.p)}</td><td>${q.c}</td><td>${Y[q.i]}</td><td class="${q.ok?'ok':'no'}">${q.ok?'✓':'✗'}</td></tr>`).join('');scatter('c3',w,b);SP3?SP3.refresh():(SP3=Stepper('sp3',b3,d3,p3))};
+R[4]=(k)=>{const p=+$('ps').value,{x,tx,ty}=frame('c4',0,1,0,5,'p (মডেলের Probability)','Penalty = ভুল');
+[['#22c55e',q=>-Math.log(q)],['#ef4444',q=>-Math.log(1-q)]].forEach(([c,fn])=>{x.strokeStyle=c;x.lineWidth=2.5;x.beginPath();for(let q=.01;q<.995;q+=.005){const Y_=Math.min(5,fn(q));q<.011?x.moveTo(tx(q),ty(Y_)):x.lineTo(tx(q),ty(Y_))}x.stroke();x.beginPath();x.arc(tx(p),ty(Math.min(5,fn(p))),6,0,7);x.fillStyle=c;x.fill()});
+$('pv').textContent=f(p,2);$('lt').innerHTML=`p = ${f(p,2)} হলে: Passenger আসলে <span class="ok">বেঁচে থাকলে (y=1)</span> Penalty = −ln(${f(p,2)}) = <b>${f(-Math.log(p),3)}</b>; আসলে <span class="no">না বাঁচলে (y=0)</span> Penalty = −ln(1−${f(p,2)}) = <b>${f(-Math.log(1-p),3)}</b>।`;
+const{w,b}=S3,r=predRows(w,b),ls=r.map(q=>li(q.p,Y[q.i])),J=ls.reduce((a,c)=>a+c)/M;
+$('ct').innerHTML='<tr><th>Passenger</th><th>p</th><th>y</th><th>ভুল = −[y·ln p + (1−y)·ln(1−p)]</th></tr>'+r.map(q=>`<tr><td>P${q.i+1}</td><td>${f(q.p)}</td><td>${Y[q.i]}</td><td>${f(ls[q.i])}</td></tr>`).join('');
+$('cn').innerHTML=`Cost J = (${ls.map(v=>f(v,3)).join(' + ')}) ÷ 4 = <b class="big">${f(J)}</b> &nbsp; (w=[${f(w[0],2)}, ${f(w[1],2)}], b=${f(b,2)})${Math.abs(J-5.8783)<6e-4&&w[0]==.5&&w[1]==-2&&b==0?' <span class="ok">✅ নোটবুকের 5.8783-এর সাথে হুবহু মিল</span>':''}`;k||(SP4?SP4.refresh():(SP4=Stepper('sp4',b4,d4,p4)))};
+let G,tm;function gdReset(){const sc=$('scale').checked?[1/50,1/25]:[1,1];G={sc,xs:X.map(v=>[v[0]*sc[0],v[1]*sc[1]]),w:[0,0],b:0,it:0,last:null};G.hist=[{i:0,c:cost([0,0],0,G.xs)}]}
+function step(n){const a=+$('al').value;for(let k=0;k<n;k++){const r=grad(G.w,G.b,G.xs);if(k==n-1)G.last={w:[...G.w],b:G.b,r,rows:G.xs.map((v,i)=>{const z=G.w[0]*v[0]+G.w[1]*v[1]+G.b,p=sig(z);return{v,z,p,e:p-Y[i]}}),a};
+G.w=[G.w[0]-a*r.g[0],G.w[1]-a*r.g[1]];G.b-=a*r.gb;G.it++;if(G.it<300||G.it%50==0||k==n-1)G.hist.push({i:G.it,c:cost(G.w,G.b,G.xs)})}R[5]()}
+R[5]=()=>{if(!G)gdReset();const raw=[G.w[0]*G.sc[0],G.w[1]*G.sc[1]],c=G.hist[G.hist.length-1].c;
+$('st').innerHTML=`ধাপ: ${G.it.toLocaleString()}<br>w₁=${f(G.w[0])}, w₂=${f(G.w[1])}, b=${f(G.b)}<br>Cost = <b class="big">${f(c)}</b>`;
+const mi=Math.max(10,G.it),mc=Math.max(...G.hist.map(h=>h.c),.8),{x,tx,ty}=frame('c5a',0,mi,0,mc,'ধাপ (iteration)','Cost');x.strokeStyle='#fbbf24';x.lineWidth=2.5;x.beginPath();G.hist.forEach((h,i)=>i?x.lineTo(tx(h.i),ty(h.c)):x.moveTo(tx(h.i),ty(h.c)));x.stroke();
+scatter('c5b',raw,G.b);const L=G.last;
+$('bk').innerHTML=L?`<table><tr><th>Passenger</th><th>z</th><th>p=σ(z)</th><th>y</th><th>ভুল e = p − y</th><th>e × ${G.sc[0]<1?'Age÷50':'Age'}</th><th>e × ${G.sc[1]<1?'Price÷25':'Price'}</th></tr>${L.rows.map((q,i)=>`<tr><td>P${i+1}</td><td>${f(q.z,3)}</td><td>${f(q.p)}</td><td>${Y[i]}</td><td>${f(q.e)}</td><td>${f(q.e*q.v[0])}</td><td>${f(q.e*q.v[1])}</td></tr>`).join('')}</table>
+<p class="mono">Gradient (গড়): g₁ = ${f(L.r.g[0])}, g₂ = ${f(L.r.g[1])}, g_b = ${f(L.r.gb)}<br>Update: w₁ = ${f(L.w[0])} − ${L.a}×${f(L.r.g[0])} = <b>${f(L.w[0]-L.a*L.r.g[0])}</b>; w₂ = ${f(L.w[1])} − ${L.a}×${f(L.r.g[1])} = <b>${f(L.w[1]-L.a*L.r.g[1])}</b>; b = ${f(L.b)} − ${L.a}×${f(L.r.gb)} = <b>${f(L.b-L.a*L.r.gb)}</b></p>
+<p>💡 e ধনাত্মক = মডেল বেশি আশাবাদী (নিচে নামাও), ঋণাত্মক = কম আশাবাদী (ওপরে ওঠাও)।</p>`:'<p>উNext ▶ বাটন চেপে শুরু করো — হিসাবের টেবিল এখানে আসবে।</p>';SP5?SP5.refresh():(SP5=Stepper('sp5',b5,d5,p5))};
+R[6]=()=>{const{w,b}=TR,r=predRows(w,b);$('fw').innerHTML=`১,০০,০০০ ধাপ GD (α=0.01) শেষে: w₁ = <b>${f(w[0])}</b>, w₂ = <b>${f(w[1])}</b>, b = <b>${f(b)}</b>, Cost = <b>${f(cost(w,b),5)}</b> <span class="ok">(নোটবুকের সাথে মিল: 0.2292, 0.4906, −11.1725)</span>`;
+$('ft').innerHTML='<tr><th>Passenger</th><th>p</th><th>Prediction</th><th>আসল</th><th></th></tr>'+r.map(q=>`<tr><td>P${q.i+1}</td><td>${f(q.p)}</td><td>${q.c}</td><td>${Y[q.i]}</td><td class="${q.ok?'ok':'no'}">${q.ok?'✓':'✗'}</td></tr>`).join('');
+const a=+$('na').value,pr=+$('np').value,p=sig(w[0]*a+w[1]*pr+b);$('nav1').textContent=a;$('npv').textContent=pr;$('nb').style.left=`calc(${p*100}% - 2px)`;
+$('nt').innerHTML=`z = ${f(w[0],3)}×${a} + ${f(w[1],3)}×${pr} + (${f(b,3)}) = ${f(w[0]*a+w[1]*pr+b,3)} → p = <b class="big">${f(p)}</b> → ${p>.5?'<span class="ok">বাঁচবে (1)</span>':'<span class="no">বাঁচবে না (0)</span>'}`;scatter('c6',w,b,[a,Math.min(pr,25)])};
+
+function Stepper(id,build,draw,post){const el=$(id);let i=0,tm=0,sp=1500,S=build(),vis=new Set([0]);
+el.className='stp';const gg=el.closest('.mod').querySelector('.goal');el.innerHTML=`<div class="gl">${gg?gg.innerHTML:''}</div><div class="sb"><div class="sh"><div>🎬 Step <b class="sn"></b> — <span class="sl"></span></div><div><button class="b" data-a="r">⏮ Reset</button><button class="b" data-a="p">◀ Previous</button><button class="b p" data-a="y">▶ Auto Play</button><button class="b" data-a="n">Next ▶</button><select class="sp"><option value="2600">Slow</option><option value="1500" selected>Normal</option><option value="800">Fast</option></select></div></div><div class="pl"></div><div class="pg"><i></i></div></div><div class="ex"></div><div class="bd"></div>`;
+const q=t=>el.querySelector(t);
+function paint(){const s=S[i];vis.add(i);q('.sn').textContent=`${i+1} / ${S.length}`;q('.sl').textContent=s.t;q('.pl').innerHTML=S.map((_,k)=>`<button data-k="${k}" class="${k==i?'on':vis.has(k)?'v':''}">${k+1}</button>`).join('');q('.pg i').style.width=(i+1)/S.length*100+'%';
+q('.ex').innerHTML=`<div><h4>🔎 What (কী হচ্ছে)</h4>${s.what}</div><div><h4>💡 Why (কেন)</h4>${s.why}</div><div><h4>🧮 Calculation (হিসাব)</h4><span class="mono">${s.math}</span></div>`;q('.bd').innerHTML=draw(i,S);if(post)post(i,S)}
+function go(k){i=Math.max(0,Math.min(S.length-1,k));paint()}
+function stop(){clearInterval(tm);tm=0;q('[data-a=y]').textContent='▶ Auto Play'}
+el.onclick=e=>{const t=e.target.closest('button');if(!t||!el.contains(t))return;if(t.dataset.k){stop();go(+t.dataset.k);return}const a=t.dataset.a;if(a=='n'){stop();go(i+1)}else if(a=='p'){stop();go(i-1)}else if(a=='r'){stop();vis=new Set();go(0)}else if(a=='y'){if(tm)stop();else{if(i>=S.length-1)go(0);t.textContent='⏸ Pause';tm=setInterval(()=>i>=S.length-1?stop():go(i+1),sp)}}};
+q('.sp').onchange=e=>{sp=+e.target.value;if(tm){stop();q('[data-a=y]').click()}};
+paint();return{refresh(r){stop();if(r){i=0;vis=new Set()}S=build();i=Math.min(i,S.length-1);paint()}}}
+const b3=()=>{const{w,b}=S3,k=+$('sel3').value,v=X[k],a=w[0]*v[0],c=w[1]*v[1],z=a+c+b,p=sig(z),pc=+(p>.5),ok=pc==Y[k];return[
+{t:`Passenger P${k+1}`,what:`Age = <b>${v[0]}</b>, Ticket Price = <b>${v[1]}</b>। আসল উত্তর y = <b>${Y[k]}</b>।`,why:'মডেল প্রতিজনকে আলাদা করে দেখে; তাই আগে তার তথ্য হাতে নিই।',math:`x = [${v[0]}, ${v[1]}], y = ${Y[k]}`},
+{t:'Age × w₁',what:`Age-কে তার Weight দিয়ে গুণ করি: ${v[0]} × (${f(w[0],3)})।`,why:'Weight বলে Age Probability-কে কতটা, কোন দিকে ঠেলে।',math:`${v[0]} × ${f(w[0],3)} = ${f(a,3)}`},
+{t:'Price × w₂',what:`দামকেও তার Weight দিয়ে গুণ: ${v[1]} × (${f(w[1],3)})।`,why:'প্রতিটি তথ্যের নিজস্ব Weight থাকে — গুরুত্ব আলাদা।',math:`${v[1]} × ${f(w[1],3)} = ${f(c,3)}`},
+{t:'+ b ⇒ z',what:'দুই গুণফল ও Bias যোগ করে পাই z — "কাঁচা স্কোর"।',why:'z যেকোনো সংখ্যা হতে পারে (ঋণাত্মকও); একে সম্ভাবনায় বদলাতে হবে।',math:`z = ${f(a,3)} + (${f(c,3)}) + ${f(b,3)} = ${f(z,3)}`},
+{t:'σ(z) ⇒ p',what:'z-কে সিগময়েডে দিই; নিচের ছবিতে বিন্দুটি বক্ররেখায় উঠে এল।',why:'এতে যেকোনো z ০ থেকে ১-এর মধ্যে Probability হয়ে যায়।',math:`p = 1 / (1 + e^(${f(-z,3)})) = ${f(p)}`},
+{t:'০.৫-এর সাথে তুলনা',what:`p ${p>.5?'০.৫-এর বেশি':'০.৫-এর সমান বা কম'}, তাই Prediction = <b>${pc}</b>।`,why:'Threshold ০.৫: Probability অর্ধেকের বেশি হলে "হ্যাঁ" বলি।',math:`${f(p)} ${p>.5?'>':'≤'} 0.5 ⇒ ${pc}`},
+{t:'Actual-এর সাথে Match করাও',what:`Prediction ${pc}, আসল ${Y[k]} — ${ok?'<b class="ok">মিলেছে ✓</b>':'<b class="no">ভুল ✗</b>'}।`,why:'সব Passenger-এর জন্য এভাবে মেলাই; যত বেশি ✓, মডেল তত ভালো।',math:`${pc} ${ok?'==':'≠'} ${Y[k]}`}]};
+const d3o=i=>{const{w,b}=S3,k=+$('sel3').value,v=X[k],a=w[0]*v[0],c=w[1]*v[1],z=a+c+b,p=sig(z),pc=+(p>.5),ok=pc==Y[k],ch=(n,h)=>`<div class="chip ${i>=n?'show':''} ${i==n?'act':''}">${h}</div>`;
+return`<div class="chain">${ch(0,`P${k+1}: Age ${v[0]}, Price ${v[1]}`)}→${ch(1,`${v[0]}×${f(w[0],2)} = <b>${f(a,2)}</b>`)}${ch(2,`${v[1]}×${f(w[1],2)} = <b>${f(c,2)}</b>`)}→${ch(3,`+b ⇒ z = <b>${f(z,2)}</b>`)}→${ch(4,`p = <b>${f(p)}</b>`)}→${ch(5,`Prediction <b>${pc}</b>`)}${ch(6,`<span class="${ok?'ok':'no'}">${ok?'✓ মিলেছে':'✗ ভুল'}</span>`)}</div><canvas id="sb3"></canvas>`};
+const d3=i=>d3o(i).replace('<canvas id="sb3"></canvas>','<div class="two"><canvas id="sb3"></canvas><canvas id="sb3b"></canvas></div>');
+const d5=i=>d5o(i).replace('<canvas id="sb5"></canvas>','<div class="two"><canvas id="sb5"></canvas><canvas id="sb5c"></canvas></div>');
+const d4=i=>`<div class="two"><div>${d4o(i)}</div><canvas id="sb4"></canvas></div>`;
+const p4=i=>{const{w,b}=S3,r=predRows(w,b),{x,tx,ty}=frame('sb4',0,1,0,5,'p','Penalty');
+[['#22c55e',q=>-Math.log(q)],['#ef4444',q=>-Math.log(1-q)]].forEach(([c,fn])=>{x.strokeStyle=c;x.lineWidth=2;x.beginPath();for(let q=.01;q<.995;q+=.01){const v=Math.min(5,fn(q));q<.011?x.moveTo(tx(q),ty(v)):x.lineTo(tx(q),ty(v))}x.stroke()});
+r.forEach((q,k)=>{if(i<3*k)return;const l=Math.min(5,li(q.p,Y[k])),y=i>=3*k+2?ty(l):ty(0);x.beginPath();x.arc(tx(q.p),y,7,0,7);x.fillStyle=Y[k]?'#22c55e':'#ef4444';x.fill();x.strokeStyle='#fff';x.lineWidth=2;x.stroke();x.fillStyle='#fff';x.textAlign='center';x.fillText('P'+(k+1),tx(q.p),y-11)})};
+const p3=i=>{const{w,b}=S3,v=X[+$('sel3').value];sigCurve('sb3',w[0]*v[0]+w[1]*v[1]+b,i<3?0:i==3?1:i==4?2:3);scatter('sb3b',w,b,v)};
+const b4=()=>{const{w,b}=S3,r=predRows(w,b),out=[];r.forEach(q=>{const y=Y[q.i],p=q.p,l=li(p,y),n=`P${q.i+1}`;out.push(
+{t:`${n}: p ও y`,what:`মডেল বলেছে p = <b>${f(p)}</b>, আসল y = <b>${y}</b>।`,why:'ভুল মাপতে দুটোই লাগে: মডেল কী বলল আর আসলে কী ছিল।',math:`p = ${f(p)}, y = ${y}`},
+{t:`${n}: কোন অংশ চালু?`,what:`y = ${y} তাই ${y?'<b>y·ln(p)</b> অংশ চালু, অপর অংশ ×0 হয়ে বন্ধ':'<b>(1−y)·ln(1−p)</b> অংশ চালু, অপর অংশ ×0 হয়ে বন্ধ'}।`,why:'y শুধু ০/১ বলে সূত্রটা সুইচের মতো কাজ করে — একবারে একটাই অংশ থাকে।',math:y?`1·ln(${f(p)}) + 0·ln(1−${f(p)})`:`0·ln(${f(p)}) + 1·ln(1−${f(p)})`},
+{t:`${n}: ভুল = −ln(…)`,what:`চালু অংশের ln নিয়ে ঋণচিহ্ন দিই: ভুল = <b>${f(l)}</b>।`,why:'সঠিক দিকে আত্মবিশ্বাসী হলে ভুল ছোট; ভুল দিকে আত্মবিশ্বাসী হলে বিশাল।',math:`−ln(${f(y?p:1-p)}) = ${f(l)}`})});
+const ls=r.map(q=>li(q.p,Y[q.i])),J=ls.reduce((a,c)=>a+c)/M;out.push({t:'Average করে Cost',what:`চারজনের ভুল যোগ করে ৪ দিয়ে ভাগ: <b>Cost J = ${f(J)}</b>।`,why:'একটিমাত্র সংখ্যা থাকলে তুলনা সহজ: J কমলে মডেল ভালো হচ্ছে।',math:`(${ls.map(v=>f(v,3)).join(' + ')}) ÷ 4 = ${f(J)}`});return out};
+const d4o=i=>{const{w,b}=S3,r=predRows(w,b),ls=r.map(q=>li(q.p,Y[q.i])),mx=Math.max(...ls,1e-9),J=ls.reduce((a,c)=>a+c)/M;
+return`<div class="sc"><table><tr><th>Passenger</th><th>p</th><th>y</th><th>চালু অংশ</th><th>ভুল</th><th>বার</th></tr>${r.map((q,k)=>{const a=i>=3*k,c=i>=3*k+1,d=i>=3*k+2;return`<tr class="${Math.floor(i/3)==k&&i<12?'ra':''}"><td>P${k+1}</td><td>${a?f(q.p):'…'}</td><td>${a?Y[k]:'…'}</td><td>${c?(Y[k]?'−ln(p)':'−ln(1−p)'):'…'}</td><td>${d?f(ls[k]):'…'}</td><td style="text-align:left">${d?`<div style="height:12px;border-radius:6px;background:var(--rd);width:${Math.max(2,ls[k]/mx*100)}%"></div>`:''}</td></tr>`}).join('')}</table></div>${i==12?`<p class="big">Cost J = ${f(J)}</p>`:''}`};
+const b5=()=>{if(!G)gdReset();const a=+$('al').value,{w,b,xs}=G,rows=xs.map((v,k)=>{const z=w[0]*v[0]+w[1]*v[1]+b,p=sig(z);return{v,z,p,e:p-Y[k]}}),r=grad(w,b,xs),nw=[w[0]-a*r.g[0],w[1]-a*r.g[1]],nb=b-a*r.gb,c0=cost(w,b,xs),c1=cost(nw,nb,xs);return[
+{t:'শুরুর অবস্থা',what:`এখন w₁=<b>${f(w[0])}</b>, w₂=<b>${f(w[1])}</b>, b=<b>${f(b)}</b>, Cost=<b>${f(c0)}</b>। এই ১টি ইটারেশনে এগুলো একটু ঠিক করব।`,why:'GD মানে বারবার "হিসাব → সামান্য ঠিক করা"। এটি তার একটি পূর্ণ চক্র।',math:`w = [${f(w[0])}, ${f(w[1])}], b = ${f(b)}`},
+{t:'প্রতিজনের z ও p',what:'৪ জনের জন্য z = w·x + b, তারপর p = σ(z)।',why:'ঠিক করার আগে জানতে হবে মডেল এখন কী বলছে।',math:'z = w₁x₁ + w₂x₂ + b ⇒ p = σ(z)'},
+{t:'ভুল e = p − y',what:'Probability থেকে আসল উত্তর বিয়োগ। ধনাত্মক = মডেল বেশি আশাবাদী, ঋণাত্মক = কম।',why:'e-এর চিহ্ন ও আকার বলে Weight কোন দিকে কতটা বদলাতে হবে।',math:`e = ${rows.map(q=>f(q.e,3)).join(', ')}`},
+{t:'e × তথ্য',what:'প্রতিটি e-কে ঐ Passenger-এর Age ও Price-এর সাথে গুণ করি।',why:'যে তথ্যের মান বড়, ভুলে তার দায় বেশি — তাই ঢালেও তার ভাগ বেশি।',math:'e × x₁ এবং e × x₂'},
+{t:'গড় = Gradient',what:'কলামগুলো যোগ করে ৪ দিয়ে ভাগ ⇒ Gradient g₁, g₂, g_b।',why:'৪ জনের মতামত একত্র করে মেলে একটাই দিকনির্দেশ।',math:`g₁ = ${f(r.g[0])}, g₂ = ${f(r.g[1])}, g_b = ${f(r.gb)}`},
+{t:'Weight Update',what:`w = w − α × g, এখানে α = ${a}। Gradient-এর উল্টো দিকে ছোট পা — ছবিতে ধূসর ড্যাশ = পুরোনো রেখা, হলুদ = নতুন।`,why:'Gradient দেখায় কোন দিকে গেলে Cost বাড়ে; উল্টো দিকে গেলে কমে।',math:`w₁ = ${f(w[0])} − ${a}×${f(r.g[0])} = ${f(nw[0])}<br>w₂ = ${f(w[1])} − ${a}×${f(r.g[1])} = ${f(nw[1])}<br>b = ${f(b)} − ${a}×${f(r.gb)} = ${f(nb)}`},
+{t:'নতুন Cost Check',what:`নতুন ওয়েটে Cost = <b>${f(c1)}</b> (আগে ${f(c0)}) — ${c1<c0?'<b class="ok">কমেছে ✓</b>':'<b class="no">বাড়ল!</b> স্কেলহীন Data বা বড় α-তে এমন হতে পারে'}।`,why:'প্রতি চক্রে যাচাই করি সত্যিই এগোচ্ছি কি না।',math:`J: ${f(c0)} → ${f(c1)}`}]};
+const d5o=i=>{const{w,b,xs}=G,a=+$('al').value,rows=xs.map((v,k)=>{const z=w[0]*v[0]+w[1]*v[1]+b,p=sig(z);return{v,z,p,e:p-Y[k]}}),r=grad(w,b,xs),nw=[w[0]-a*r.g[0],w[1]-a*r.g[1]],nb=b-a*r.gb,
+c=(n,t)=>i<n?'<td class="hid">…</td>':`<td class="${i==n?'act':''}">${t}</td>`,h=(n,t)=>`<th class="${i<n?'hid':i==n?'act':''}">${t}</th>`;
+return`<div class="sc"><table><tr><th>Passenger</th><th>Age</th><th>Price</th>${h(1,'z')}${h(1,'p')}<th>y</th>${h(2,'e = p−y')}${h(3,'e×Age')}${h(3,'e×Price')}</tr>${rows.map((q,k)=>`<tr><td>P${k+1}</td><td>${f(q.v[0],2)}</td><td>${f(q.v[1],2)}</td>${c(1,f(q.z,3))}${c(1,f(q.p))}<td>${Y[k]}</td>${c(2,f(q.e,3))}${c(3,f(q.e*q.v[0],3))}${c(3,f(q.e*q.v[1],3))}</tr>`).join('')}<tr><th colspan="6">Sum ÷ 4 = Gradient</th>${c(4,'g_b = '+f(r.gb,3))}${c(4,'g₁ = '+f(r.g[0],3))}${c(4,'g₂ = '+f(r.g[1],3))}</tr></table></div>
+${i>=5?`<div class="chain" style="margin-top:.7rem"><div class="chip show act">w₁: ${f(w[0])} → <b>${f(nw[0])}</b></div><div class="chip show act">w₂: ${f(w[1])} → <b>${f(nw[1])}</b></div><div class="chip show act">b: ${f(b)} → <b>${f(nb)}</b></div><button class="b p" id="ap5">✅ এই Update প্রয়োগ করো (ল্যাব ১ ধাপ এগোবে)</button></div>`:''}<canvas id="sb5"></canvas>`};
+const p5=i=>{const{w,b,sc,xs}=G,a=+$('al').value,r=grad(w,b,xs),nw=[w[0]-a*r.g[0],w[1]-a*r.g[1]],nb=b-a*r.gb,old=[w[0]*sc[0],w[1]*sc[1]];
+i>=5?scatter('sb5',[nw[0]*sc[0],nw[1]*sc[1]],nb,null,[old,b]):scatter('sb5',old,b);const h=G.hist,mi=Math.max(10,G.it),mc=Math.max(...h.map(q=>q.c),.8),{x,tx,ty}=frame('sb5c',0,mi,0,mc,'Iteration','Cost');x.strokeStyle='#fbbf24';x.lineWidth=2.5;x.beginPath();h.forEach((q,k)=>k?x.lineTo(tx(q.i),ty(q.c)):x.moveTo(tx(q.i),ty(q.c)));x.stroke();const L=h[h.length-1];x.beginPath();x.arc(tx(L.i),ty(L.c),5,0,7);x.fillStyle='#22c55e';x.fill();
+const ap=$('ap5');if(ap)ap.onclick=()=>{step(1);SP5.refresh(1)}};
+$('sel3').onchange=()=>SP3&&SP3.refresh(1);
+addEventListener('keydown',e=>{if(/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName))return;const t=document.querySelector('.mod.on .stp');if(!t)return;if(e.key=='ArrowRight')t.querySelector('[data-a=n]').click();if(e.key=='ArrowLeft')t.querySelector('[data-a=p]').click()});
+const names=['1 Data','2 Sigmoid','3 Prediction','4 Cost','5 GD Lab','6 Result'];let cur=1;
+function show(m){cur=m;document.querySelectorAll('.mod').forEach((e,i)=>e.classList.toggle('on',i+1==m));[...$('nav').children].forEach((b,i)=>b.classList.toggle('on',i+1==m));R[m]();const stg=document.querySelector('.mod.on .stp');stg&&innerWidth>=900?stg.scrollIntoView():scrollTo(0,0)}
+names.forEach((n,i)=>{const b=document.createElement('button');b.textContent=n;b.onclick=()=>show(i+1);$('nav').appendChild(b)});
+$('zs').oninput=R[2];$('ps').oninput=()=>R[4](1);$('na').oninput=$('np').oninput=R[6];
+['w1','w2','bs'].forEach((id,i)=>$(id).oninput=()=>{i<2?S3.w[i]=+$(id).value:S3.b=+$(id).value;R[3]()});
+$('pi').onclick=()=>{S3.w=[.5,-2];S3.b=.01;R[3]()};$('pz').onclick=()=>{S3.w=[0,0];S3.b=0;R[3]()};$('pt').onclick=()=>{S3.w=[...TR.w];S3.b=TR.b;R[3]()};
+$('cs').onclick=()=>{S3.w=[.5,-2];S3.b=0;R[4]()};$('cs2').onclick=()=>{S3.w=[.5,-2];S3.b=.01;R[4]()};
+document.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{clearInterval(tm);step(+b.dataset.n)});
+$('play').onclick=()=>{if(tm){clearInterval(tm);tm=0}else tm=setInterval(()=>step(20),60)};
+$('rs').onclick=$('scale').onchange=$('al').onchange=()=>{clearInterval(tm);tm=0;gdReset();R[5]()};
+addEventListener('resize',()=>R[cur]());show(1);
+</script></body></html>
