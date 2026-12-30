@@ -1,0 +1,25 @@
+{
+  "products": [
+    {
+      "name": "Matcha",
+      "price": 12.99,
+      "in_stock": true,
+      "sale_price": 13.99,
+      "sizes": [
+        "small",
+        "medium",
+        "larges"
+      ]
+    },
+    {
+      "name": "Black Tea",
+      "price": 8.99,
+      "in_stock": true,
+      "sizes": [
+        "small",
+        "larges",
+        "extra_large"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "id": 101,
+  "roles": [
+    "admin",
+    "editor"
+  ],
+  "verified": true
+}
