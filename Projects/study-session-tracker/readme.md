@@ -43,7 +43,7 @@ A simple terminal-based Study Session Tracker built with Python. This project he
     "Subject": "Machine Learning",
     "Topic": "Support Vector Machine",
     "Duration": 120,
-    "Date": "2026-12-31"
+    "Date": "2026/12/31"
 }
 ```
 
